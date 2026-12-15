@@ -361,10 +361,24 @@ const IC = {
 const KIC = { All: IC.grid, Equip: IC.book, Conference: IC.mic, Gathering: IC.users };
 const country = (e) => /England|United Kingdom/.test(e.place) ? 'United Kingdom' : /Namibia/.test(e.place) ? 'Namibia' : /Australia/.test(e.place) ? 'Australia' : /Netherlands|Europe/.test(e.place) ? 'Netherlands' : /Manitoba|Canada/.test(e.place) ? 'Canada' : /USA|United States/.test(e.place) ? 'United States' : 'South Africa';
 const fromPrice = (e) => { const p = e.tiers.filter((t) => t.price > 0).map((t) => t.price); return p.length ? Math.min(...p) : 0; };
+const F12IMG = 'https://four12global.com/wp-content/uploads/';
+const PHOTOS = [
+  [/Johannesburg|Gauteng|Pretoria|Midrand|Centurion/, '2026/11/Johannesburg-1-1536x476.jpg'],
+  [/KwaZulu|Pongola|Durban|KZN/i, '2026/11/Kwazulu-Natal-1536x476.jpg'],
+  [/Namibia|Windhoek/, '2026/12/Namibia-Web-Banner-Bike-1536x512.jpg'],
+  [/Australia|Adelaide/, '2026/09/Australia-Hero_Banner-Image_Opt03-1536x476.jpg'],
+  [/Canada|Manitoba|Grunthal/, '2026/10/Canada-Banner-Image-1536x476.jpg'],
+  [/Western Cape|Cape Town|Oudtshoorn/, '2026/11/Grabauw-Resize-f12-web-v1-0ee79ea583eb-1536x476.jpg'],
+  [/Eastern Cape|Gqeberha|East London|Komani/, '2026/11/RSA-Conference-Eastern-Cape-Web-1920x595-1-f12-web-v1-abbb5b08a674-1536x476.jpg'],
+  [/Free State|Bloemfontein/, '2026/10/02_BloemfonteinFreeStateRegion_1800x320-1536x273.jpg'],
+  [/Netherlands|Gorinchem|Europe/, '2026/11/SA-Conference-North-America-Web-1920x595-1-f12-web-v1-30c0d2e08766-1536x476.jpg'],
+];
+const photoFor = (e) => { const m = PHOTOS.find(([re]) => re.test((e && e.place) || '')); return m ? F12IMG + m[1] : 'worship.jpg'; };
+const photoBg = (e, tint) => `${tint}, url('${photoFor(e)}') center/cover no-repeat, #16130F`;
 const posterHTML = (e, big) => {
   const kind = /^Regional Equip/.test(e.name) ? 'REGIONAL EQUIP' : e.kind.toUpperCase();
   const title = e.name.replace(/^Regional Equip /, '');
-  return `<div class="poster" style="background:${POST[e.kind] || POST.Equip}"><span class="badge"><img src="mark.png" alt=""></span><div class="ppanel"><small>${esc(kind)}</small><div class="t">${esc(title.toUpperCase())}</div><div class="d">${esc(range(e).toUpperCase())} ’${String(pd(e.start).getFullYear()).slice(2)}</div><div class="l">${esc(e.place.toUpperCase())}</div></div>${big ? '<span class="site">Four12Global.com</span>' : ''}</div>`;
+  return `<div class="poster" style="background:${photoBg(e, e.kind === 'Equip' ? 'linear-gradient(160deg, rgba(215,38,46,.82), rgba(140,16,22,.9))' : 'linear-gradient(160deg, rgba(22,19,15,.72), rgba(22,19,15,.9))')}"><span class="badge"><img src="mark.png" alt=""></span><div class="ppanel"><small>${esc(kind)}</small><div class="t">${esc(title.toUpperCase())}</div><div class="d">${esc(range(e).toUpperCase())} ’${String(pd(e.start).getFullYear()).slice(2)}</div><div class="l">${esc(e.place.toUpperCase())}</div></div>${big ? '<span class="site">Four12Global.com</span>' : ''}</div>`;
 };
 let browse = { country: 'All', month: 'All', sort: 'date' };
 
@@ -422,7 +436,7 @@ function home() {
     $('#evgrid').innerHTML = list.length ? list.map((e) => {
       const left = Math.max(0, e.cap - soldFor(e)); const a = pd(e.start);
       return `<a class="ev" href="#event-${esc(e.id)}">
-        <div class="dhead" style="background:${KCOL[e.kind] || KCOL.Equip}"><b>${esc(range(e))}</b><span>${esc(e.kind.toUpperCase())}</span></div>
+        <div class="dhead" style="background:${photoBg(e, `linear-gradient(90deg, ${KCOL[e.kind] || KCOL.Equip} 35%, ${(KCOL[e.kind] || KCOL.Equip)}B3)`)}"><b>${esc(range(e))}</b><span>${esc(e.kind.toUpperCase())}</span></div>
         <div class="body">
           <div class="tagrow"><span class="tag ${KCLS[e.kind] || 'k1'}">${esc(e.kind)}</span>${left < 150 && left > 0 ? `<span class="tag hot">${left} left</span>` : e.status === 'Opens soon' || e.status === 'Leaders only' ? `<span class="tag grey-t">${esc(e.status)}</span>` : ''}</div>
           <h3>${esc(e.name)}</h3>
@@ -460,7 +474,7 @@ function eventPage(id) {
   if (!cart || cart.eventId !== id) cart = { eventId: id, qty: Object.fromEntries(e.tiers.map((t) => [t.id, 0])), lunch: false, sponsor: 0, promo: '' };
   const days = Math.min(4, Math.round((pd(e.end) - pd(e.start)) / 864e5) + 1);
   app.innerHTML = `
-  <section class="ehero"><div class="wrap ehg">
+  <section class="ehero" style="background:${photoBg(e, 'linear-gradient(90deg, rgba(22,19,15,.94) 30%, rgba(22,19,15,.6))')}"><div class="wrap ehg">
     <div class="ep">${posterHTML(e, false)}</div>
     <div>
       <div class="crumbs"><a href="#home">All events</a> / ${esc(KLAB[e.kind] || e.kind)} / ${esc(country(e))}</div>
@@ -733,7 +747,7 @@ function tickets() {
   const t = o.tickets[idx];
   if (viewTicket.fresh) { freshId = o.id; viewTicket.fresh = false; } const fresh = freshId === o.id;
   app.innerHTML = `
-  ${fresh ? `<section class="done"><div class="wrap"><div class="ok">${ICON.check}</div><div style="flex:1"><h1>${o.status === 'Paid' ? 'You’re booked!' : 'Seats reserved!'}</h1><div style="color:rgba(255,255,255,.85)">Order ${esc(o.id)} · tickets sent to ${esc(o.email)} and WhatsApp${o.status !== 'Paid' ? ' · pay at your church office within 48 hours, reference ' + esc(o.id) : ''}</div></div><a class="btn ghost" href="#home" style="color:#fff">Browse more events</a></div></section>` : `<div class="wrap"><h1 style="font-size:clamp(34px,5vw,48px);font-weight:700;margin-top:32px">My tickets</h1></div>`}
+  ${fresh ? `<section class="done" style="background:${photoBg(e, 'linear-gradient(90deg, rgba(22,19,15,.94) 35%, rgba(22,19,15,.7))')}"><div class="wrap"><div class="ok">${ICON.check}</div><div style="flex:1"><h1>${o.status === 'Paid' ? 'You’re booked!' : 'Seats reserved!'}</h1><div style="color:rgba(255,255,255,.85)">Order ${esc(o.id)} · tickets sent to ${esc(o.email)} and WhatsApp${o.status !== 'Paid' ? ' · pay at your church office within 48 hours, reference ' + esc(o.id) : ''}</div></div><a class="btn ghost" href="#home" style="color:#fff">Browse more events</a></div></section>` : `<div class="wrap"><h1 style="font-size:clamp(34px,5vw,48px);font-weight:700;margin-top:32px">My tickets</h1></div>`}
   <div class="wrap tk">
     ${t ? `<div class="pass" aria-label="Ticket">
       <div class="ph"><div class="row"><span>${esc(t.tier.toUpperCase())}</span><span>ADMIT ONE</span></div><h2>${esc(e.name)}</h2><div style="font-size:14px">${esc(range(e))} ${pd(e.start).getFullYear()} · ${esc(e.place)}</div></div>
@@ -1025,14 +1039,15 @@ input,select,textarea{border-radius:10px}
 .hs{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.7)}.hs input{color:#fff}.hs input::placeholder{color:rgba(255,255,255,.55)}
 footer{background:#16130F}
 /* home hero band */
-.mk-hd{background:#16130F;color:#fff;box-shadow:0 0 0 100vmax #16130F;clip-path:inset(0 -100vmax);padding:36px 0 40px!important}
+.mk-hd{position:relative;isolation:isolate;color:#fff;padding:48px 0 40px!important}
+.mk-hd::before{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;background:linear-gradient(180deg,rgba(22,19,15,.5),rgba(22,19,15,.82) 50%,#16130F),url('worship.jpg') center 30%/cover no-repeat,#16130F}
 .mk-hd h1{font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:-.035em}.mk-hd p{color:rgba(255,255,255,.7)}
 .slide{background:#211C18;border-color:#2E2823;color:#fff}.slide .meta{color:rgba(255,255,255,.72)}.slide h2{font-weight:900}
 .slide .price{color:rgba(255,255,255,.7)}.slide .price b{color:#fff}.slide .muted{color:rgba(255,255,255,.6)!important}
 .fc-nav button{background:#fff;border:0}.dots i{background:rgba(255,255,255,.25)}
 /* event cards with a red date block, as in the proposal */
 .ev{border-radius:14px}.ev:hover{box-shadow:0 14px 32px rgba(22,19,15,.12)}
-.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px;color:#fff;min-height:74px}
+.dhead{min-height:96px!important;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px;color:#fff;min-height:74px}
 .dhead b{font:900 clamp(22px,2.4vw,28px)/1 Archivo,sans-serif;letter-spacing:-.02em}
 .dhead span{font:700 11px Inter,sans-serif;letter-spacing:.08em;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:999px;white-space:nowrap}
 .ev h3{font-weight:800}.ev .go{border-radius:8px;background:transparent;color:var(--red-ink);padding:0}
