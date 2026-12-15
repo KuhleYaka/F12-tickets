@@ -817,6 +817,109 @@ const OVI = {
 };
 const statusTag = (e, pct) => { const st = e.status === 'On sale' && pct >= 75 ? 'Selling fast' : e.status; const c = { 'Selling fast': 'red-t', 'Opens soon': 'grey-t', 'Leaders only': 'dark-t', 'Early bird': 'warn-t' }[st] || 'ok-t'; return `<span class="tag ${c}">${esc(st)}</span>`; };
 
+/* ---------- Overview detail: buyers, breakdowns ---------- */
+const PM_LAB = { card: 'Card', eft: 'Instant EFT', qr: 'SnapScan / Zapper', office: 'Church office' };
+let ovBuyQ = '', ovBuyEv = 'All', ovBuyStatus = 'All', ovBuyPage = 0, ovOpen = null;
+const seedBuyers = (() => { let cache = null; return () => {
+  if (cache) return cache;
+  let x = 20271; const r = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const pick = (a) => a[Math.floor(r() * a.length)];
+  const evs = SEED.filter((e) => e.status !== 'Opens soon');
+  const now = Date.now();
+  cache = Array.from({ length: 140 }, (_, i) => {
+    const e = pick(evs); const fn = pick(FIRST), ln = pick(LAST);
+    const n = 1 + Math.floor(r() * r() * 5); const tk = [];
+    for (let k = 0; k < n; k++) { const t = r() < 0.45 ? e.tiers[0] : r() < 0.55 ? e.tiers[1] : r() < 0.6 ? e.tiers[2] : e.tiers[3]; tk.push({ code: `F12-${e.id.split('-').pop().slice(0, 3).toUpperCase()}-${(5000 + i * 7 + k).toString(36).toUpperCase()}`, tier: t.name, price: t.price, name: k === 0 ? `${fn} ${ln}` : r() < 0.6 ? `${pick(FIRST)} ${ln}` : '', checked: r() < 0.12 }); }
+    const lunch = r() < 0.3; const sub = tk.reduce((a, t) => a + t.price, 0) + (lunch ? tk.filter((t) => t.price).length * 220 : 0);
+    const promo = r() < 0.08; const total = Math.round(promo ? sub * 0.9 : sub);
+    const st = r(); const status = st < 0.05 ? 'Refunded' : st < 0.08 ? 'Refund requested' : 'Paid';
+    const method = total === 0 ? 'free' : pick(['card', 'card', 'card', 'eft', 'eft', 'qr']);
+    return { id: `F12-${(900000 + i * 7919).toString(36).toUpperCase()}`, eventId: e.id, created: now - Math.floor(r() * 70 * 864e5), buyer: `${fn} ${ln}`, email: `${fn[0].toLowerCase()}***@${pick(['gmail.com', 'outlook.com', 'icloud.com', 'yahoo.com'])}`, phone: `+27 8${Math.floor(r() * 9)} *** ${String(Math.floor(r() * 9000) + 1000)}`, church: pick(CHURCHES.slice(0, 12)), tickets: tk, total, cur: e.cur, method, status, lunch, promo: promo ? 'LEADER10' : '', sponsor: r() < 0.06, seed: true };
+  }).sort((a, b) => b.created - a.created);
+  return cache;
+}; })();
+const allBuyers = () => [
+  ...store.orders.map((o) => ({ ...o, buyer: (o.tickets.find((t) => t.name) || {}).name || 'Name not given', phone: '+27 ** *** ****', status: o.refund && o.refund.status === 'requested' ? 'Refund requested' : o.status, lunch: !!o.lunch, promo: o.promo || '', mine: true })),
+  ...seedBuyers(),
+];
+const tkSummary = (tk) => { const m = {}; tk.forEach((t) => (m[t.tier] = (m[t.tier] || 0) + 1)); return Object.entries(m).map(([k, v]) => `${v} × ${k.replace(/ \(.*\)/, '')}`).join(', '); };
+const when = (ts) => { const d = new Date(ts); return `${d.getDate()} ${MON[d.getMonth()]} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const stTag = (st) => `<span class="tag ${{ Paid: 'ok-t', Refunded: 'red-t', 'Partly refunded': 'warn-t', 'Refund requested': 'warn-t', Cancelled: 'grey-t' }[st] || 'grey-t'}">${esc(st)}</span>`;
+
+function ovDetail(evs) {
+  const B = allBuyers();
+  // ticket type breakdown across the season (sample proportions applied to sold numbers, plus real orders)
+  const share = { 'Early bird': 0.38, Standard: 0.34, 'Youth (13–18)': 0.16, "Kids' church (0–12)": 0.12 };
+  const byTier = Object.keys(share).map((k) => { const n = evs.reduce((a, e) => a + Math.round(e.sold * share[k]), 0) + store.orders.reduce((a, o) => a + o.tickets.filter((t) => t.tier === k && !t.refunded).length, 0); const rev = evs.filter((e) => e.cur === 'ZAR').reduce((a, e) => { const t = e.tiers.find((x) => x.name === k); return a + Math.round(e.sold * share[k]) * (t ? t.price : 0); }, 0); return [k, n, rev]; });
+  const tMax = Math.max(...byTier.map((x) => x[1]));
+  const pmCount = {}; B.forEach((o) => { if (o.method && o.method !== 'free') pmCount[o.method] = (pmCount[o.method] || 0) + 1; });
+  const pmTot = Object.values(pmCount).reduce((a, b) => a + b, 0) || 1;
+  const pmCol = { card: '#D7262E', eft: '#16130F', qr: '#A8A29E', office: '#E5A400' };
+  let acc = 0; const cone = Object.entries(pmCount).map(([k, v]) => { const a = acc; acc += (v / pmTot) * 360; return `${pmCol[k]} ${a}deg ${acc}deg`; }).join(',');
+  const byCountry = {}; evs.forEach((e) => { const c = country(e); byCountry[c] = (byCountry[c] || 0) + soldFor(e); });
+  const cList = Object.entries(byCountry).sort((a, b) => b[1] - a[1]); const cMax = cList[0][1];
+  const curRev = {}; evs.forEach((e) => { curRev[e.cur] = (curRev[e.cur] || 0) + soldFor(e) * fromPrice(e); });
+  const adults = byTier[0][1] + byTier[1][1], youth = byTier[2][1], kids = byTier[3][1];
+  const chk = Math.round(evs.reduce((a, e) => a + soldFor(e), 0) * 0.12);
+  const lunch = B.filter((o) => o.lunch).length, promo = B.filter((o) => o.promo).length, refunded = B.filter((o) => o.status === 'Refunded' || o.status === 'Partly refunded');
+  const refAmt = refunded.reduce((a, o) => a + (o.refunded || o.total), 0);
+  const avg = Math.round(B.filter((o) => o.cur === 'ZAR' && o.total).reduce((a, o) => a + o.total, 0) / Math.max(1, B.filter((o) => o.cur === 'ZAR' && o.total).length));
+  const tpo = (B.reduce((a, o) => a + o.tickets.length, 0) / B.length).toFixed(1);
+  const mini = [['Adults', adults.toLocaleString('en-ZA'), 'Early bird + Standard'], ['Youth 13–18', youth.toLocaleString('en-ZA'), 'Youth track'], ["Kids 0–12", kids.toLocaleString('en-ZA'), 'Free, registered'], ['Orders', B.length.toLocaleString('en-ZA'), `${tpo} tickets per order`], ['Average order', `R ${avg.toLocaleString('en-ZA')}`, 'ZAR events'], ['Lunch add-ons', lunch, 'orders with lunch'], ['Promo code uses', promo, 'LEADER10 · 10% off'], ['Refunded', refunded.length, `R ${Math.round(refAmt).toLocaleString('en-ZA')} returned`], ['Checked in so far', chk.toLocaleString('en-ZA'), 'past events and early check-in']];
+  return `
+    <section class="ov-mini" aria-label="Season details">${mini.map(([l, v, sub]) => `<div><small>${l}</small><b>${v}</b><span>${sub}</span></div>`).join('')}</section>
+    <div class="ov-three">
+      <section class="ov-card"><h2>Tickets by type</h2><p class="small muted" style="margin:2px 0 14px">All events this season</p>
+        ${byTier.map(([k, n, rev]) => `<div class="ov-hb"><div class="ov-rl"><span>${esc(k)}</span><b>${n.toLocaleString('en-ZA')}</b></div><div class="ov-rb lt"><i style="width:${(n / tMax) * 100}%"></i></div><div class="small muted">${rev ? 'R ' + rev.toLocaleString('en-ZA') + ' · SA events' : 'Free tickets'}</div></div>`).join('')}</section>
+      <section class="ov-card"><h2>How people paid</h2><p class="small muted" style="margin:2px 0 14px">${pmTot} paid orders</p>
+        <div class="ov-donut"><div class="dn" style="background:conic-gradient(${cone})"><span><b>${Math.round(((pmCount.card || 0) / pmTot) * 100)}%</b>card</span></div>
+        <ul>${Object.entries(pmCount).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><i style="background:${pmCol[k]}"></i>${PM_LAB[k]}<b>${Math.round((v / pmTot) * 100)}%</b><span class="muted small">${v}</span></li>`).join('')}</ul></div></section>
+      <section class="ov-card"><h2>Tickets by country</h2><p class="small muted" style="margin:2px 0 14px">${cList.length} countries</p>
+        ${cList.map(([c, n]) => `<div class="ov-hb"><div class="ov-rl"><span>${esc(c)}</span><b>${n.toLocaleString('en-ZA')}</b></div><div class="ov-rb lt"><i style="width:${(n / cMax) * 100}%;background:#16130F"></i></div></div>`).join('')}
+        <div class="ov-cur">${Object.entries(curRev).map(([c, v]) => `<span>${esc(money(c, v))}</span>`).join('')}</div></section>
+    </div>
+    <section class="ov-card ov-tablecard" id="buyers"><div class="ov-ch"><div><h2>Buyers and orders</h2><div class="small muted">Everyone who bought tickets: who, what, when and how they paid. Click a row for the full order.</div></div><button class="btn ghost ov-btn" id="bx">${ic(OVI.down)}Export buyers</button></div>
+      <div class="ov-filt"><label class="sr" for="bq">Search buyers</label><input id="bq" type="search" placeholder="Search name, order number, church or email" value="${esc(ovBuyQ)}">
+        <label class="sr" for="bev">Event</label><select id="bev"><option value="All">All events</option>${evs.map((e) => `<option value="${esc(e.id)}" ${ovBuyEv === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select>
+        <div class="ov-seg" role="group" aria-label="Status">${['All', 'Paid', 'Refund requested', 'Refunded'].map((x) => `<button data-bs="${x}" aria-pressed="${ovBuyStatus === x}">${x}</button>`).join('')}</div></div>
+      <div style="overflow-x:auto"><table class="tbl stack ov-tbl ov-buy"><thead><tr><th>Buyer</th><th>Order</th><th>Event</th><th>Tickets</th><th>Church</th><th>Paid with</th><th>Amount</th><th>Status</th></tr></thead><tbody id="brows"></tbody></table></div>
+      <div class="ov-pg"><span id="bcount" class="small muted"></span><div><button class="btn ghost ov-btn" id="bprev">Previous</button><button class="btn ghost ov-btn" id="bnext">Next</button></div></div>
+    </section>
+    <p class="small muted">Sample sales and buyers for the demo, plus any bookings you make (marked “You”). Emails and phone numbers are masked.</p>`;
+}
+
+function ovBind(evs) {
+  const PER = 12;
+  const filtered = () => { const q = ovBuyQ.toLowerCase(); return allBuyers().filter((o) => (ovBuyEv === 'All' || o.eventId === ovBuyEv) && (ovBuyStatus === 'All' || o.status === ovBuyStatus) && (!q || [o.buyer, o.id, o.church, o.email].join(' ').toLowerCase().includes(q))); };
+  const draw = () => {
+    const list = filtered(); const pages = Math.max(1, Math.ceil(list.length / PER)); ovBuyPage = Math.min(ovBuyPage, pages - 1);
+    const rows = list.slice(ovBuyPage * PER, ovBuyPage * PER + PER);
+    $('#brows').innerHTML = rows.map((o) => { const e = findEvent(o.eventId); const ini = o.buyer.split(' ').map((w) => w[0]).join('').slice(0, 2); const open = ovOpen === o.id;
+      return `<tr class="brow${open ? ' open' : ''}" data-oid="${esc(o.id)}" tabindex="0" aria-expanded="${open}"><td data-l="Buyer"><div class="ov-ev"><span class="av">${esc(ini)}</span><div><b>${esc(o.buyer)}</b>${o.mine ? ' <span class="tag dark-t">You</span>' : ''}<div class="small muted">${esc(o.email)}</div></div></div></td>
+        <td data-l="Order"><b class="mono">${esc(o.id)}</b><div class="small muted">${esc(when(o.created))}</div></td>
+        <td data-l="Event">${esc(e ? e.name : o.eventId)}<div class="small muted">${e ? esc(range(e)) : ''}</div></td>
+        <td data-l="Tickets"><span class="small">${esc(tkSummary(o.tickets))}</span>${o.lunch ? ' <span class="tag k1">Lunch</span>' : ''}${o.promo ? ` <span class="tag warn-t">${esc(o.promo)}</span>` : ''}${o.sponsor ? ' <span class="tag red-t">Sponsor</span>' : ''}</td>
+        <td data-l="Church">${esc(o.church)}</td><td data-l="Paid with">${esc(PM_LAB[o.method] || (o.total ? o.method : 'Free'))}</td>
+        <td data-l="Amount"><b>${esc(o.total ? money(o.cur, o.total) : 'Free')}</b></td><td data-l="Status">${stTag(o.status)}</td></tr>
+        ${open ? `<tr class="bdet"><td colspan="8"><div class="bd"><div><small>CONTACT</small><div>${esc(o.email)}</div><div>${esc(o.phone)}</div><div>${esc(o.church)}</div></div>
+          <div class="bd-t"><small>TICKETS IN THIS ORDER</small>${o.tickets.map((t) => `<div class="bd-r"><span class="mono">${esc(t.code)}</span><span>${esc(t.name || 'Name to be added')}</span><span class="muted">${esc(t.tier)}</span><span>${esc(t.price ? money(o.cur, t.price) : 'Free')}</span>${t.refunded ? '<span class="tag red-t">Refunded</span>' : t.checked ? '<span class="tag ok-t">Checked in</span>' : '<span class="tag grey-t">Not yet</span>'}</div>`).join('')}</div>
+          <div><small>PAYMENT</small><div>${esc(PM_LAB[o.method] || 'Free')}${o.payRef ? ' · ' + esc(o.payRef) : ''}</div><div>${o.lunch ? 'Lunch added · ' : ''}${o.promo ? 'Promo ' + esc(o.promo) : 'No promo'}</div><div>Booked ${esc(when(o.created))}</div>${o.mine ? `<a class="lnk" href="#tickets" style="margin-top:6px;display:inline-block">Open tickets →</a>` : ''}</div></div></td></tr>` : ''}`; }).join('') || '<tr><td colspan="8" class="muted" style="padding:24px">No orders match these filters.</td></tr>';
+    $('#bcount').textContent = `${list.length ? ovBuyPage * PER + 1 : 0}–${Math.min(list.length, ovBuyPage * PER + PER)} of ${list.length} orders · ${list.reduce((a, o) => a + o.tickets.length, 0)} tickets`;
+    $('#bprev').disabled = ovBuyPage === 0; $('#bnext').disabled = ovBuyPage >= pages - 1;
+    app.querySelectorAll('.brow').forEach((tr) => { const tog = () => { ovOpen = ovOpen === tr.dataset.oid ? null : tr.dataset.oid; draw(); }; tr.onclick = tog; tr.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tog(); } }; });
+  };
+  $('#bq').oninput = (ev) => { ovBuyQ = ev.target.value; ovBuyPage = 0; draw(); };
+  $('#bev').onchange = (ev) => { ovBuyEv = ev.target.value; ovBuyPage = 0; draw(); };
+  app.querySelectorAll('[data-bs]').forEach((b) => (b.onclick = () => { ovBuyStatus = b.dataset.bs; ovBuyPage = 0; app.querySelectorAll('[data-bs]').forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); }));
+  $('#bprev').onclick = () => { ovBuyPage--; draw(); }; $('#bnext').onclick = () => { ovBuyPage++; draw(); };
+  $('#bx').onclick = () => {
+    const rows = [['Order', 'Date', 'Buyer', 'Email', 'Event', 'Tickets', 'Ticket types', 'Church', 'Paid with', 'Amount', 'Currency', 'Status'], ...filtered().map((o) => { const e = findEvent(o.eventId); return [o.id, new Date(o.created).toISOString().slice(0, 16).replace('T', ' '), o.buyer, o.email, e ? e.name : o.eventId, o.tickets.length, tkSummary(o.tickets), o.church, PM_LAB[o.method] || 'Free', o.total, o.cur, o.status]; })];
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'f12-buyers.csv'; a.click(); toast('Buyers exported as CSV.');
+  };
+  draw();
+}
+
 function consoleHome() {
   const evs = allEvents();
   const tix = evs.reduce((s, e) => s + soldFor(e), 0);
@@ -887,7 +990,9 @@ function consoleHome() {
     <section class="ov-card ov-tablecard"><div class="ov-ch"><div><h2>All events</h2><div class="small muted">${evs.length} events · ${tix.toLocaleString('en-ZA')} tickets sold</div></div></div>
       <div style="overflow-x:auto"><table class="tbl stack ov-tbl"><thead><tr><th>Event</th><th>Dates</th><th>Sales</th><th>Revenue</th><th>Status</th><th></th></tr></thead><tbody>
       ${evs.map((e) => { const so = soldFor(e); const pct = Math.round((so / e.cap) * 100); return `<tr><td data-l="Event"><div class="ov-ev"><span class="ov-kd" style="background:${KCOL[e.kind] || KCOL.Equip}"></span><div><b>${esc(e.name)}</b><div class="small muted">${esc(e.place)}</div></div></div></td><td data-l="Dates">${esc(range(e))}</td><td data-l="Sales"><div class="ov-sale"><div class="ov-prog lt"><i style="width:${Math.min(100, pct)}%;background:${pct >= 75 ? 'var(--red)' : '#16130F'}"></i></div><span class="small"><b>${so.toLocaleString('en-ZA')}</b> / ${e.cap.toLocaleString('en-ZA')} · ${pct}%</span></div></td><td data-l="Revenue">${esc(money(e.cur, so * fromPrice(e)))}</td><td data-l="Status">${statusTag(e, pct)}</td><td data-l=""><button class="lnk" data-att="${esc(e.id)}">Attendees →</button></td></tr>`; }).join('')}
-      </tbody></table></div></section>`);
+      </tbody></table></div></section>
+    ${ovDetail(evs)}`);
+  ovBind(evs);
   app.querySelectorAll('[data-att]').forEach((b) => (b.onclick = () => { sessionEv = b.dataset.att; location.hash = 'console-attendees'; }));
   app.querySelectorAll('[data-rg]').forEach((b) => (b.onclick = () => { ovRange = +b.dataset.rg; consoleHome(); }));
   $('#ovx').onclick = () => {
@@ -1270,6 +1375,29 @@ footer{background:#16130F}
 .chk{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.chk li{color:#F6C4BF}.chk li.ok{color:#8FD3A5}
 @media(max-width:1000px){.cr-grid{grid-template-columns:1fr}.cr-side{position:static}.side{position:static;height:auto}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>
+
+<style>
+.ov-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
+.ov-mini>div{background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.ov-mini small{font-size:12px;font-weight:600;color:var(--mute)}.ov-mini b{font:900 22px/1.15 Archivo,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.ov-mini span{font-size:12px;color:var(--mute)}
+.ov-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.ov-hb{margin-bottom:12px}.ov-rb.lt{background:var(--soft);height:8px;margin-bottom:4px}.ov-rb.lt i{background:var(--red)}
+.ov-donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.dn{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none}
+.dn span{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}.dn b{font:900 22px/1 Archivo,sans-serif;color:#16130F}
+.ov-donut ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;flex:1;min-width:150px}
+.ov-donut li{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;font-size:14px}.ov-donut li i{width:10px;height:10px;border-radius:3px}
+.ov-cur{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.ov-cur span{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.ov-filt{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 14px;align-items:center}.ov-filt input{flex:1 1 260px;min-height:44px}.ov-filt select{flex:0 1 260px;min-height:44px}
+.ov-buy td{vertical-align:top}.brow{cursor:pointer}.brow.open{background:#FBF9F6}.brow:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.mono{white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.bdet td{background:#FBF9F6;padding:0 20px 18px!important}
+.bd{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px}
+.bd small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin-bottom:6px}
+.bd-r{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.bd-r:first-of-type{border-top:0}
+.ov-pg{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px 8px}.ov-pg>div{display:flex;gap:8px}
+@media(max-width:1100px){.ov-three{grid-template-columns:1fr}.bd{grid-template-columns:1fr}.bd-r{grid-template-columns:1fr 1fr}}
 </style>
 </body>
 </html>
