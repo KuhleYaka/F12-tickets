@@ -6,13 +6,13 @@
 <title>F12 Tickets</title>
 <meta name="claude:search" content="A working demo of F12 Tickets, the ticket shop for Four12 church events, like Quicket or TicketPro. Visitors browse conferences and Regional Equips, choose tickets, check out and get QR tickets; organisers see sales, create events, manage attendees and check people in at the door. Clean white design in Four12 red and teal with the Quicksand font.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#FFFFFF;--card:#FFFFFF;--ink:#1E1F21;--mute:#6B6F73;--line:#E7EAEC;--soft:#F5F6F7;--red:#A6201A;--red-ink:#A6201A;--redsoft:#FBEDEC;--dark:#1E566F;--hero:#A6201A;--teal-ink:#1E566F;--green:#1B7F3B;--greensoft:#E6F4EA;--amber:#8A4B00;--ambersoft:#FFF1DC}
+:root{color-scheme:light;--bg:#F4F1EC;--card:#FFFFFF;--ink:#16130F;--mute:#5E5750;--line:#E8E2DB;--soft:#F1ECE6;--red:#D7262E;--red-ink:#B3141C;--redsoft:#FDECEC;--dark:#16130F;--hero:#16130F;--teal-ink:#16130F;--green:#1B7F3B;--greensoft:#E6F4EA;--amber:#8A4B00;--ambersoft:#FFF1DC}
 :root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Quicksand,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Quicksand,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin:0}
 a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
@@ -346,9 +346,9 @@ let timers = [];
 const clearTimers = () => { timers.forEach(clearInterval); timers = []; };
 
 /* ---------- views ---------- */
-const POST = { Equip: 'radial-gradient(circle at 30% 20%, #2B7591, #1E566F 55%, #163F52)', Conference: 'radial-gradient(circle at 30% 20%, #C5342C, #A6201A 60%, #841610)', Gathering: 'radial-gradient(circle at 30% 20%, #2A9696, #1A7474 60%, #125858)' };
+const POST = { Equip: 'linear-gradient(160deg, #E23A40, #D7262E 55%, #B3141C)', Conference: 'linear-gradient(160deg, #2A241F, #16130F 60%)', Gathering: 'linear-gradient(160deg, #A51E24, #7E1418 60%)' };
 const KCLS = { Equip: 'k1', Conference: 'k2', Gathering: 'k3' };
-const KCOL = { Equip: '#1E566F', Conference: '#A6201A', Gathering: '#1A7474' };
+const KCOL = { Equip: '#D7262E', Conference: '#16130F', Gathering: '#7E1418' };
 const KLAB = { All: 'All events', Equip: 'Regional Equips', Conference: 'Conferences', Gathering: 'Gatherings' };
 const ic = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = {
@@ -422,7 +422,7 @@ function home() {
     $('#evgrid').innerHTML = list.length ? list.map((e) => {
       const left = Math.max(0, e.cap - soldFor(e)); const a = pd(e.start);
       return `<a class="ev" href="#event-${esc(e.id)}">
-        <div class="cover">${posterHTML(e, false)}<span class="dbadge"><small>${MON[a.getMonth()].toUpperCase()}</small><b>${a.getDate()}</b></span></div>
+        <div class="dhead" style="background:${KCOL[e.kind] || KCOL.Equip}"><b>${esc(range(e))}</b><span>${esc(e.kind.toUpperCase())}</span></div>
         <div class="body">
           <div class="tagrow"><span class="tag ${KCLS[e.kind] || 'k1'}">${esc(e.kind)}</span>${left < 150 && left > 0 ? `<span class="tag hot">${left} left</span>` : e.status === 'Opens soon' || e.status === 'Leaders only' ? `<span class="tag grey-t">${esc(e.status)}</span>` : ''}</div>
           <h3>${esc(e.name)}</h3>
@@ -1010,5 +1010,49 @@ route();
 connect();
 }
 </script>
+
+<style>
+/* Design proposal theme: near-black bands, F12 red, warm cream page */
+.btn{border-radius:10px;font-weight:600;letter-spacing:0}.btn:hover{background:#B3141C}
+.btn.light{color:#16130F}.btn.light:hover{background:#F1ECE6}.btn.dark{background:#16130F}.btn.dark:hover{background:#2A241F}
+.btn.ghost{border-color:rgba(127,127,127,.45)}
+.card{border-radius:14px;box-shadow:none}
+.chip[aria-pressed=true]{background:#16130F;border-color:#16130F}
+input,select,textarea{border-radius:10px}
+.top{background:#16130F;color:#fff;border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.brand{color:#fff}.brand img{height:36px}.brand span{border-left-color:rgba(255,255,255,.25);font:800 14px Archivo,sans-serif;letter-spacing:.18em}
+.nav a{color:rgba(255,255,255,.72)}.nav a:hover{color:#fff;background:rgba(255,255,255,.08)}.nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.12)}
+.hs{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.7)}.hs input{color:#fff}.hs input::placeholder{color:rgba(255,255,255,.55)}
+footer{background:#16130F}
+/* home hero band */
+.mk-hd{background:#16130F;color:#fff;box-shadow:0 0 0 100vmax #16130F;clip-path:inset(0 -100vmax);padding:36px 0 40px!important}
+.mk-hd h1{font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:-.035em}.mk-hd p{color:rgba(255,255,255,.7)}
+.slide{background:#211C18;border-color:#2E2823;color:#fff}.slide .meta{color:rgba(255,255,255,.72)}.slide h2{font-weight:900}
+.slide .price{color:rgba(255,255,255,.7)}.slide .price b{color:#fff}.slide .muted{color:rgba(255,255,255,.6)!important}
+.fc-nav button{background:#fff;border:0}.dots i{background:rgba(255,255,255,.25)}
+/* event cards with a red date block, as in the proposal */
+.ev{border-radius:14px}.ev:hover{box-shadow:0 14px 32px rgba(22,19,15,.12)}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px;color:#fff;min-height:74px}
+.dhead b{font:900 clamp(22px,2.4vw,28px)/1 Archivo,sans-serif;letter-spacing:-.02em}
+.dhead span{font:700 11px Inter,sans-serif;letter-spacing:.08em;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.ev h3{font-weight:800}.ev .go{border-radius:8px;background:transparent;color:var(--red-ink);padding:0}
+.k1{background:var(--redsoft);color:var(--red-ink)}.k2{background:#EDE8E2;color:#16130F}.k3{background:#F6E3E3;color:#7E1418}
+.cat[aria-pressed=true]{border-color:#16130F;background:#fff}
+.duo a:first-child{background:var(--red)!important}.duo a:last-child{background:#16130F!important}.duo .btn.light{color:#16130F!important}
+/* event page, booking banner, checkout summary */
+.ehero,.done{background:#16130F}
+.ehero h1,.done h1{font-weight:900;letter-spacing:-.035em}
+.sum{background:#16130F;border-radius:14px}
+.pass{border-radius:16px}
+.tabs button[aria-selected=true]{background:#16130F;color:#fff}
+/* organiser console */
+.side{background:#16130F}.side a[aria-current=page],.side a.on{background:var(--red);color:#fff}
+.chart i{background:#16130F}.chart div:last-child i{background:var(--red)}
+.cm h1{font-weight:900}
+.cam{background:#211C18}
+.fc-nav button{color:#16130F;font-weight:700}
+.dhead b{white-space:nowrap;font-size:clamp(20px,2vw,26px)}
+#jump{background:var(--red);color:#fff}#jump:hover{background:#B3141C}
+</style>
 </body>
 </html>
