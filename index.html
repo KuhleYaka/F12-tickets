@@ -799,7 +799,7 @@ const attendees = (e) => { const done = new Set(store.scans.filter((x) => x.ok).
 
 function shell(active, inner) {
   const pend = store.orders.filter((o) => o.refund && o.refund.status === 'requested').length;
-  const items = [['console', 'Overview', '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'], ['console-create', 'Create event', '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'], ['console-attendees', 'Attendees and orders', '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5.2-5-5.8"/>'], ['console-refunds', 'Refunds', '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', pend], ['console-checkin', 'Door check-in', '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M4 12h16"/>']];
+  const items = [['console', 'Overview', '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'], ['console-analytics', 'Analytics', '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>'], ['console-create', 'Create event', '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'], ['console-attendees', 'Attendees and orders', '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5.2-5-5.8"/>'], ['console-refunds', 'Refunds', '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', pend], ['console-checkin', 'Door check-in', '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M4 12h16"/>']];
   app.innerHTML = `<div class="con"><nav class="side" aria-label="Console"><small>ORGANISER CONSOLE</small>${items.map(([h, l, icn, n]) => `<a href="#${h}" ${h === active ? 'aria-current="page"' : ''}><span class="sn">${ic(icn)}${l}</span>${n ? `<span class="sb">${n}</span>` : ''}</a>`).join('')}<small>DEMO</small><a href="#home"><span class="sn">${ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}View public site</span></a></nav><div class="cm">${inner}</div></div>`;
 }
 const evSelect = () => `<label class="sr" for="evs">Event</label><select id="evs" style="max-width:360px">${allEvents().map((e) => `<option value="${esc(e.id)}" ${e.id === sessionEv ? 'selected' : ''}>${esc(e.name)} · ${esc(range(e))}</option>`).join('')}</select>`;
@@ -872,7 +872,7 @@ function ovDetail(evs) {
       <section class="ov-card"><h2>Tickets by type</h2><p class="small muted" style="margin:2px 0 14px">All events this season</p>
         ${byTier.map(([k, n, rev]) => `<div class="ov-hb"><div class="ov-rl"><span>${esc(k)}</span><b>${n.toLocaleString('en-ZA')}</b></div><div class="ov-rb lt"><i style="width:${(n / tMax) * 100}%"></i></div><div class="small muted">${rev ? 'R ' + rev.toLocaleString('en-ZA') + ' · SA events' : 'Free tickets'}</div></div>`).join('')}</section>
       <section class="ov-card"><h2>How people paid</h2><p class="small muted" style="margin:2px 0 14px">${pmTot} paid orders</p>
-        <div class="ov-donut"><div class="dn" style="background:conic-gradient(${cone})"><span><b>${Math.round(((pmCount.card || 0) / pmTot) * 100)}%</b>card</span></div>
+        <div class="ov-donut"><div class="dnut" style="background:conic-gradient(${cone})"><span><b>${Math.round(((pmCount.card || 0) / pmTot) * 100)}%</b>card</span></div>
         <ul>${Object.entries(pmCount).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><i style="background:${pmCol[k]}"></i>${PM_LAB[k]}<b>${Math.round((v / pmTot) * 100)}%</b><span class="muted small">${v}</span></li>`).join('')}</ul></div></section>
       <section class="ov-card"><h2>Tickets by country</h2><p class="small muted" style="margin:2px 0 14px">${cList.length} countries</p>
         ${cList.map(([c, n]) => `<div class="ov-hb"><div class="ov-rl"><span>${esc(c)}</span><b>${n.toLocaleString('en-ZA')}</b></div><div class="ov-rb lt"><i style="width:${(n / cMax) * 100}%;background:#16130F"></i></div></div>`).join('')}
@@ -1000,6 +1000,122 @@ function consoleHome() {
     const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'f12-season-overview.csv'; a.click(); toast('Season overview exported as CSV.');
   };
+}
+
+/* ---------------- Analytics ---------------- */
+let anRange = 30, anEv = 'All', anCmp = true;
+const anRng = (seed) => { let x = seed; return () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648); };
+const anDaily = (() => { let c = null; return () => { if (c) return c; const r = anRng(777); const out = []; for (let i = 139; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); const dow = d.getDay(); const trend = 14 + (139 - i) * 0.16; const wk = dow === 0 ? 1.9 : dow === 1 ? 1.35 : dow === 6 ? 0.8 : 1; const spike = i === 52 || i === 23 ? 2.4 : 1; out.push({ d, v: Math.round(trend * wk * spike * (0.75 + r() * 0.5)) }); } c = out; return c; }; })();
+const anFmtD = (d) => `${d.getDate()} ${MON[d.getMonth()]}`;
+function consoleAnalytics() {
+  const evs = allEvents().filter((e) => e.status !== 'Opens soon');
+  const ev = anEv === 'All' ? null : findEvent(anEv);
+  const totalSold = evs.reduce((a, e) => a + soldFor(e), 0);
+  const share = ev ? soldFor(ev) / totalSold : 1;
+  const mine = store.orders.reduce((a, o) => a + o.tickets.length, 0);
+  const daily = anDaily().map((x, i, arr) => ({ d: x.d, v: Math.round(x.v * share) + (i === arr.length - 1 && (!ev || store.orders.some((o) => o.eventId === ev.id)) ? mine : 0) }));
+  const cur = daily.slice(-anRange), prev = daily.slice(-anRange * 2, -anRange);
+  const sum = (a) => a.reduce((s, x) => s + x.v, 0);
+  const T = sum(cur), P = sum(prev) || 1;
+  const price = ev ? fromPrice(ev) * 1.25 : 410;
+  const rev = Math.round(T * price), revP = Math.round(P * price);
+  const orders = Math.round(T / 1.7), ordersP = Math.round(P / 1.7);
+  const views = Math.round(T * 8.6), viewsP = Math.round(P * 8.9);
+  const conv = (orders / views) * 100, convP = (ordersP / viewsP) * 100;
+  const dl = (a, b) => { const p = ((a - b) / b) * 100; return `<span class="ov-delta ${p >= 0 ? 'up' : 'dn'}">${p >= 0 ? '↑' : '↓'} ${Math.abs(p).toFixed(1)}%</span>`; };
+  // chart geometry
+  const W = 1000, H = 260, mx = Math.max(...cur.map((x) => x.v), ...(anCmp ? prev.map((x) => x.v) : [0])) * 1.15;
+  const X = (i) => (i / (cur.length - 1)) * W, Y = (v) => H - (v / mx) * H;
+  const line = (arr) => arr.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(x.v).toFixed(1)}`).join('');
+  const area = line(cur) + `L${W},${H}L0,${H}Z`;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(mx * f));
+  const lab = cur.filter((_, i) => i % Math.ceil(cur.length / 7) === 0 || i === cur.length - 1);
+  // forecast
+  const fc = evs.filter((e) => pd(e.start) > new Date()).map((e) => { const so = soldFor(e); const pr = anRng(e.cap * 7 + e.id.length)(); const rate = (so / 330) * (0.35 + pr * 0.75); const left = e.cap - so; const daysTo = Math.ceil((pd(e.start) - new Date()) / 864e5); const daysOut = rate ? Math.ceil(left / rate) : Infinity; const proj = Math.min(e.cap, Math.round(so + rate * daysTo)); return { e, so, rate, left, daysTo, daysOut, proj, sellsOut: daysOut <= daysTo }; }).sort((a, b) => a.daysOut - b.daysOut);
+  // funnel
+  const fun = [['Event page views', views], ['Chose tickets', Math.round(views * 0.31)], ['Started checkout', Math.round(views * 0.19)], ['Paid', orders]];
+  // heatmap (day x hour)
+  const hr = anRng(99); const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; const hours = [6, 8, 10, 12, 14, 16, 18, 20, 22];
+  const heat = days.map((d, di) => hours.map((h) => { const base = h >= 18 && h <= 21 ? 1 : h === 12 ? 0.7 : h <= 7 ? 0.15 : 0.45; const dayF = di === 6 ? (h >= 12 && h <= 14 ? 1.6 : 1.2) : di === 0 ? 1.1 : di === 5 ? 0.6 : 0.85; return Math.round(base * dayF * 40 * (0.8 + hr() * 0.4)); }));
+  const hMax = Math.max(...heat.flat());
+  const peak = (() => { let b = [0, 0]; heat.forEach((r, i) => r.forEach((v, j) => { if (v > heat[b[0]][b[1]]) b = [i, j]; })); return `${days[b[0]]} ${hours[b[1]]}:00`; })();
+  // lead time
+  const lead = [['90+ days', 0.24], ['60–90', 0.18], ['30–60', 0.21], ['14–30', 0.15], ['7–14', 0.11], ['Under 7', 0.11]];
+  const lMax = Math.max(...lead.map((x) => x[1]));
+  // ticket mix per event
+  const mixCol = ['#D7262E', '#16130F', '#A8A29E', '#E5A400'];
+  const mixFor = (e) => { const r = anRng(e.id.length * 31 + e.cap); const a = [0.3 + r() * 0.15, 0.25 + r() * 0.15, 0.1 + r() * 0.1, 0.08 + r() * 0.08]; const t = a.reduce((x, y) => x + y, 0); return a.map((x) => x / t); };
+  // churches growth
+  const ch = [['Midrand', 214, 12], ['Pretoria East', 178, 18], ['Soweto', 132, 31], ['Centurion', 97, -4], ['Randburg', 84, 9], ['Cape Town', 77, 22], ['Durban', 64, 6], ['Gqeberha', 51, -8], ['Windhoek', 48, 41], ['East London', 39, 3]];
+  shell('console-analytics', `
+    <header class="ov-head"><div><div class="small muted">Insights · sample data plus your demo bookings</div><h1>Analytics</h1></div>
+      <div class="an-tools"><label class="sr" for="anev">Event</label><select id="anev"><option value="All">All events</option>${evs.map((e) => `<option value="${esc(e.id)}" ${anEv === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select>
+      <div class="ov-seg" role="group" aria-label="Date range">${[[7, '7D'], [30, '30D'], [70, '70D']].map(([n, l]) => `<button data-ar="${n}" aria-pressed="${anRange === n}">${l}</button>`).join('')}</div>
+      <label class="an-cmp"><input type="checkbox" id="ancmp" ${anCmp ? 'checked' : ''}> Compare to previous period</label></div></header>
+    <section class="ov-kpis an-k">${[
+      ['Tickets sold', T.toLocaleString('en-ZA'), dl(T, P)],
+      ['Revenue (est.)', 'R ' + rev.toLocaleString('en-ZA'), dl(rev, revP)],
+      ['Orders', orders.toLocaleString('en-ZA'), dl(orders, ordersP)],
+      ['Conversion rate', conv.toFixed(1) + '%', dl(conv, convP)],
+    ].map(([l, v, d]) => `<article class="ov-kpi"><small class="an-l">${l}</small><b>${v}</b><div class="ov-kf">${anCmp ? d + `<span class="small muted">vs previous ${anRange} days</span>` : `<span class="small muted">last ${anRange} days</span>`}</div></article>`).join('')}</section>
+    <section class="ov-card an-chart"><div class="ov-ch"><div><h2>Tickets sold per day</h2><div class="small muted">${anFmtD(cur[0].d)} – ${anFmtD(cur[cur.length - 1].d)}${ev ? ' · ' + esc(ev.name) : ' · all events'}</div></div>
+      <div class="an-leg"><span><i style="background:var(--red)"></i>This period</span>${anCmp ? '<span><i class="dash"></i>Previous period</span>' : ''}</div></div>
+      <div class="an-plot"><div class="an-y">${ticks.slice().reverse().map((t) => `<span>${t}</span>`).join('')}</div>
+        <div class="an-svgw" id="anw"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="an-svg" aria-label="Tickets per day chart">
+          ${ticks.map((t) => `<line x1="0" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/>`).join('')}
+          <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D7262E" stop-opacity=".28"/><stop offset="1" stop-color="#D7262E" stop-opacity="0"/></linearGradient></defs>
+          <path d="${area}" fill="url(#ag)"/>${anCmp && prev.length === cur.length ? `<path d="${line(prev)}" class="pl"/>` : ''}<path d="${line(cur)}" class="cl"/>
+          <line id="anx" x1="0" x2="0" y1="0" y2="${H}" class="xh" style="display:none"/></svg>
+          <div class="an-tip" id="antip" hidden></div></div></div>
+      <div class="an-x">${lab.map((x) => `<span>${anFmtD(x.d)}</span>`).join('')}</div></section>
+    <div class="ov-grid">
+      <section class="ov-card"><div class="ov-ch"><div><h2>Sell-out forecast</h2><div class="small muted">Based on each event's sales pace so far</div></div></div>
+        <div style="overflow-x:auto"><table class="tbl ov-tbl an-fc"><thead><tr><th>Event</th><th>Pace</th><th>Sold</th><th>Forecast at event</th><th>Outlook</th></tr></thead><tbody>
+        ${fc.slice(0, 8).map((f) => `<tr${ev && f.e.id === ev.id ? ' class="hl"' : ''}><td><b>${esc(f.e.name)}</b><div class="small muted">${esc(range(f.e))} · in ${f.daysTo} days</div></td><td>${f.rate.toFixed(1)}/day</td><td>${Math.round((f.so / f.e.cap) * 100)}%</td>
+          <td><div class="an-fb"><i style="width:${(f.so / f.e.cap) * 100}%"></i><i class="p" style="width:${((f.proj - f.so) / f.e.cap) * 100}%"></i></div><span class="small muted">${f.proj.toLocaleString('en-ZA')} of ${f.e.cap.toLocaleString('en-ZA')}</span></td>
+          <td>${f.sellsOut ? `<span class="tag red-t">Sells out ~${anFmtD(new Date(Date.now() + f.daysOut * 864e5))}</span>` : `<span class="tag ${f.proj / f.e.cap > 0.7 ? 'ok-t' : 'warn-t'}">${Math.round((f.proj / f.e.cap) * 100)}% full</span>`}</td></tr>`).join('')}
+        </tbody></table></div><p class="small muted" style="margin:10px 0 0">Tip: open a waiting list for events forecast to sell out, and promote events under 70%.</p></section>
+      <section class="ov-card"><h2>Booking funnel</h2><div class="small muted" style="margin-bottom:14px">Last ${anRange} days${ev ? ' · ' + esc(ev.name) : ''}</div>
+        ${fun.map(([l, v], i) => `<div class="an-fn"><div class="ov-rl"><span>${l}</span><b>${v.toLocaleString('en-ZA')}</b></div><div class="an-fbar"><i style="width:${(v / fun[0][1]) * 100}%;opacity:${1 - i * 0.18}"></i></div>${i ? `<div class="small muted">${((v / fun[i - 1][1]) * 100).toFixed(0)}% of previous step</div>` : ''}</div>`).join('')}
+        <div class="an-ins">${ic(OVI.alert)}<span>Biggest drop: <b>choosing tickets → checkout</b>. Fewer form fields or saved details could lift sales.</span></div></section>
+    </div>
+    <div class="ov-grid b">
+      <section class="ov-card"><div class="ov-ch"><div><h2>When people book</h2><div class="small muted">Bookings by day and hour · peak ${peak}</div></div></div>
+        <div class="an-heat"><span></span>${hours.map((h) => `<span class="hx">${h}:00</span>`).join('')}
+        ${days.map((d, di) => `<span class="hy">${d}</span>${heat[di].map((v, hi) => `<i style="background:rgba(215,38,46,${(0.08 + (v / hMax) * 0.92).toFixed(2)})" title="${d} ${hours[hi]}:00 · ${v} bookings"></i>`).join('')}`).join('')}</div>
+        <div class="an-scale"><span>Fewer</span><i></i><span>More</span></div>
+        <div class="an-ins">${ic(OVI.cal)}<span>Sunday after church and weekday evenings are busiest. Send WhatsApp reminders then.</span></div></section>
+      <section class="ov-card"><h2>How early people book</h2><div class="small muted" style="margin-bottom:14px">Days between booking and the event</div>
+        <div class="an-hist">${lead.map(([l, v]) => `<div><b>${Math.round(v * 100)}%</b><i style="height:${(v / lMax) * 100}%"></i><span>${l}</span></div>`).join('')}</div>
+        <div class="an-ins">${ic(OVI.ticket)}<span>Most people book 30+ days ahead, so early bird pricing works. End it about 6 weeks out.</span></div></section>
+    </div>
+    <div class="ov-grid b">
+      <section class="ov-card"><div class="ov-ch"><div><h2>Ticket mix by event</h2><div class="small muted">Share of each ticket type</div></div>
+        <div class="an-leg">${['Early bird', 'Standard', 'Youth', 'Kids'].map((l, i) => `<span><i style="background:${mixCol[i]}"></i>${l}</span>`).join('')}</div></div>
+        ${evs.slice(0, 9).map((e) => { const m = mixFor(e); return `<div class="an-mix"><span>${esc(e.name.replace('Regional Equip ', 'RE '))}</span><div>${m.map((x, i) => `<i style="width:${x * 100}%;background:${mixCol[i]}" title="${Math.round(x * 100)}%"></i>`).join('')}</div></div>`; }).join('')}</section>
+      <section class="ov-card"><h2>Church leaderboard</h2><div class="small muted" style="margin-bottom:10px">Tickets this season · change vs last season</div>
+        <table class="tbl ov-tbl"><thead><tr><th>#</th><th>Church</th><th>Tickets</th><th>Growth</th></tr></thead><tbody>
+        ${ch.map(([c, n, g], i) => `<tr><td><span class="ov-rn lt">${i + 1}</span></td><td><b>${esc(c)}</b></td><td>${n}</td><td><span class="ov-delta ${g >= 0 ? 'up' : 'dn'}">${g >= 0 ? '↑' : '↓'} ${Math.abs(g)}%</span></td></tr>`).join('')}</tbody></table></section>
+    </div>
+    <div class="ov-three an-bottom">
+      <section class="ov-card"><h2>Audience</h2><div class="ov-donut" style="margin-top:12px"><div class="dnut" style="background:conic-gradient(#16130F 0 62%, #D7262E 62% 100%)"><span><b>38%</b>first time</span></div><ul><li><i style="background:#D7262E"></i>First-timers<b>38%</b><span></span></li><li><i style="background:#16130F"></i>Returning<b>62%</b><span></span></li></ul></div></section>
+      <section class="ov-card"><h2>Devices</h2><div class="small muted" style="margin-bottom:12px">Where bookings are made</div>${[['Phone', 74], ['Computer', 21], ['Tablet', 5]].map(([l, v]) => `<div class="ov-hb"><div class="ov-rl"><span>${l}</span><b>${v}%</b></div><div class="ov-rb lt"><i style="width:${v}%;background:#16130F"></i></div></div>`).join('')}</section>
+      <section class="ov-card"><h2>Refund rate</h2><div class="small muted" style="margin-bottom:12px">Share of tickets refunded</div><div class="an-big">2.4%</div><div class="small muted">Industry average for church events is about 4–6%. Your 14-day policy is working.</div></section>
+    </div>
+    <p class="small muted">Sample analytics for the demo. With live payments these update in real time from Paystack and the site.</p>`);
+  bindAnalytics(cur, prev, W, H, X, Y);
+}
+function bindAnalytics(cur, prev, W, H, X, Y) {
+  $('#anev').onchange = (e) => { anEv = e.target.value; consoleAnalytics(); };
+  app.querySelectorAll('[data-ar]').forEach((b) => (b.onclick = () => { anRange = +b.dataset.ar; consoleAnalytics(); }));
+  $('#ancmp').onchange = (e) => { anCmp = e.target.checked; consoleAnalytics(); };
+  const w = $('#anw'), tip = $('#antip'), xh = $('#anx');
+  const move = (cx) => { const r = w.getBoundingClientRect(); const f = Math.min(1, Math.max(0, (cx - r.left) / r.width)); const i = Math.round(f * (cur.length - 1)); const p = anCmp && prev[i];
+    xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.style.display = '';
+    tip.hidden = false; tip.innerHTML = `<b>${anFmtD(cur[i].d)}</b><div><i style="background:var(--red)"></i>${cur[i].v} tickets</div>${p ? `<div class="muted"><i style="background:#A8A29E"></i>${p.v} previous</div>` : ''}`;
+    const left = (i / (cur.length - 1)) * r.width; tip.style.left = Math.min(r.width - 150, Math.max(0, left - 70)) + 'px'; tip.style.top = Math.max(0, (Y(cur[i].v) / H) * r.height - 70) + 'px'; };
+  w.onmousemove = (e) => move(e.clientX); w.onmouseleave = () => { tip.hidden = true; xh.style.display = 'none'; };
+  w.ontouchmove = (e) => move(e.touches[0].clientX);
 }
 
 function consoleCreate() {
@@ -1163,6 +1279,7 @@ function route(soft) {
   else if (h === 'console-attendees') consoleAtt();
   else if (h === 'console-checkin') consoleCheck();
   else if (h === 'console-refunds') consoleRefunds();
+  else if (h === 'console-analytics') consoleAnalytics();
   else notFound();
   if (!soft && (!h.startsWith('event-') || h !== route.last)) window.scrollTo(0, 0);
   route.last = h;
@@ -1311,8 +1428,8 @@ footer{background:#16130F}
 .ov-ev{display:flex;align-items:center;gap:12px}.ov-kd{width:10px;height:36px;border-radius:4px;flex:none}
 .ov-sale{display:flex;align-items:center;gap:10px}
 .ov-tbl tbody tr{transition:background .15s}.ov-tbl tbody tr:hover{background:#FBF9F6}
-@media(max-width:1100px){.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-grid,.ov-grid.b{grid-template-columns:1fr}}
-@media(max-width:560px){.ov-kpis{grid-template-columns:1fr}.ov-head .ov-tools{width:100%}.ov-head .ov-btn{flex:1}.ov-bar span{display:none}}
+@media(max-width:1100px){.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-grid,.ov-grid.b{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ov-kpis{grid-template-columns:minmax(0,1fr)}.ov-head .ov-tools{width:100%}.ov-head .ov-btn{flex:1}.ov-bar span{display:none}}
 </style>
 
 <style>
@@ -1384,8 +1501,8 @@ footer{background:#16130F}
 .ov-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .ov-hb{margin-bottom:12px}.ov-rb.lt{background:var(--soft);height:8px;margin-bottom:4px}.ov-rb.lt i{background:var(--red)}
 .ov-donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.dn{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none}
-.dn span{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}.dn b{font:900 22px/1 Archivo,sans-serif;color:#16130F}
+.dnut{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none}
+.dnut span{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}.dnut b{font:900 22px/1 Archivo,sans-serif;color:#16130F}
 .ov-donut ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;flex:1;min-width:150px}
 .ov-donut li{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;font-size:14px}.ov-donut li i{width:10px;height:10px;border-radius:3px}
 .ov-cur{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.ov-cur span{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
@@ -1397,7 +1514,42 @@ footer{background:#16130F}
 .bd small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin-bottom:6px}
 .bd-r{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.bd-r:first-of-type{border-top:0}
 .ov-pg{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px 8px}.ov-pg>div{display:flex;gap:8px}
-@media(max-width:1100px){.ov-three{grid-template-columns:1fr}.bd{grid-template-columns:1fr}.bd-r{grid-template-columns:1fr 1fr}}
+@media(max-width:1100px){.ov-three{grid-template-columns:minmax(0,1fr)}.bd{grid-template-columns:1fr}.bd-r{grid-template-columns:1fr 1fr}}
+</style>
+
+<style>
+.an-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.an-tools select{min-height:42px;width:auto;max-width:280px}
+.an-cmp{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:0;cursor:pointer}.an-cmp input{width:18px;height:18px;min-height:0;accent-color:var(--red)}
+.an-l{font-size:13px;font-weight:600;color:var(--mute)}.an-k .ov-kf{justify-content:flex-start}
+.an-chart{margin-bottom:14px}
+.an-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.an-leg span{display:flex;align-items:center;gap:6px}.an-leg i{width:12px;height:12px;border-radius:3px}.an-leg i.dash{height:0;border-top:2px dashed #A8A29E;border-radius:0}
+.an-plot{display:grid;grid-template-columns:40px 1fr;gap:8px;height:280px}
+.an-y{display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:11px;color:var(--mute);padding-bottom:0}.an-y span{transform:translateY(-6px)}
+.an-svgw{position:relative}.an-svg{width:100%;height:100%;display:block;overflow:visible}
+.an-svg .gl{stroke:var(--line);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.an-svg .cl{fill:none;stroke:var(--red);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.an-svg .pl{fill:none;stroke:#A8A29E;stroke-width:1.75;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.an-svg .xh{stroke:#16130F;stroke-width:1;vector-effect:non-scaling-stroke}
+.an-tip{position:absolute;background:#16130F;color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;min-width:140px;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.an-tip div{display:flex;align-items:center;gap:6px}.an-tip i{width:8px;height:8px;border-radius:2px}.an-tip .muted{color:rgba(255,255,255,.7)}
+.an-x{display:flex;justify-content:space-between;margin-left:48px;margin-top:8px;font-size:11px;color:var(--mute)}
+.an-fc .hl{background:var(--redsoft)}
+.an-fb{display:flex;height:8px;border-radius:9px;background:var(--soft);overflow:hidden;width:140px;margin-bottom:4px}.an-fb i{display:block;height:100%;background:#16130F}.an-fb i.p{background:repeating-linear-gradient(45deg,#D7262E 0 4px,#F3A5A8 4px 8px)}
+.an-fn{margin-bottom:14px}.an-fbar{height:30px;background:var(--soft);border-radius:8px;overflow:hidden;margin-bottom:4px}.an-fbar i{display:block;height:100%;background:var(--red);border-radius:8px}
+.an-ins{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:10px;padding:12px;font-size:13px;margin-top:12px}.an-ins svg{width:18px;height:18px;flex:none;color:var(--red-ink);margin-top:1px}
+.an-heat{display:grid;grid-template-columns:40px repeat(9,1fr);gap:4px;align-items:center}
+.an-heat i{display:block;aspect-ratio:1.6;border-radius:5px;transition:transform .15s}.an-heat i:hover{transform:scale(1.12);outline:2px solid #16130F}
+.hx{font-size:10px;color:var(--mute);text-align:center}.hy{font-size:12px;color:var(--mute);font-weight:600}
+.an-scale{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);margin-top:10px;justify-content:flex-end}.an-scale i{width:120px;height:8px;border-radius:9px;background:linear-gradient(90deg,rgba(215,38,46,.08),#D7262E)}
+.an-hist{display:flex;align-items:flex-end;gap:10px;height:190px}
+.an-hist div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:12px}
+.an-hist i{display:block;width:100%;background:#16130F;border-radius:6px 6px 2px 2px}.an-hist div:first-child i{background:var(--red)}.an-hist span{color:var(--mute);font-size:11px;white-space:nowrap}
+.an-mix{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-bottom:9px;font-size:13px}.an-mix span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-mix>div{display:flex;height:14px;border-radius:5px;overflow:hidden;gap:2px}.an-mix i{display:block;height:100%}
+.ov-rn.lt{background:var(--soft);color:#16130F}
+.an-big{font:900 44px/1 Archivo,sans-serif;letter-spacing:-.03em;margin-bottom:8px}
+.an-bottom{margin-bottom:10px}
+@media(max-width:700px){.an-mix{grid-template-columns:100px 1fr}.an-heat{grid-template-columns:32px repeat(9,1fr);gap:2px}.hx{font-size:8px}}
 </style>
 </body>
 </html>
