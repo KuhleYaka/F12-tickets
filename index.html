@@ -56,7 +56,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--red-ink)}
       <a href="#home" data-nav="home">Events</a>
       <a href="#console" data-nav="console">Organisers</a>
     </nav>
-    <a class="btn" href="#tickets" data-nav="tickets" style="min-height:44px">My tickets<span class="count" id="tcount" hidden></span></a>
+    <a class="btn mtb" href="#tickets" data-nav="tickets" style="min-height:44px" aria-label="My tickets"><svg class="mti" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg><span class="mtl">My tickets</span><span class="count" id="tcount" hidden></span></a>
   </div>
 </header>
 
@@ -1550,6 +1550,48 @@ footer{background:#16130F}
 .an-big{font:900 44px/1 Archivo,sans-serif;letter-spacing:-.03em;margin-bottom:8px}
 .an-bottom{margin-bottom:10px}
 @media(max-width:700px){.an-mix{grid-template-columns:100px 1fr}.an-heat{grid-template-columns:32px repeat(9,1fr);gap:2px}.hx{font-size:8px}}
+</style>
+
+<style>
+/* ---------- Mobile parity ---------- */
+.mti{display:none}
+@media(max-width:760px){
+  .top .wrap{min-height:0;gap:10px 8px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+  .brand{gap:8px}.brand img{height:30px}.brand span{font-size:11px;letter-spacing:.14em;padding-left:8px}
+  .nav{order:2;flex-basis:auto;margin-left:auto;padding-bottom:0;overflow:visible}.nav a{padding:8px 10px;font-size:14px}
+  .top .mtb{order:3;min-height:40px!important;padding:0 12px;gap:6px}
+  .hs{order:4;flex-basis:100%;max-width:none;margin:0}.hs input{min-height:40px}
+  .side{top:auto}
+  /* home */
+  .mk-hd{padding:28px 16px 28px!important}.hstats{gap:6px;margin:12px 0 16px}.hstats span{padding:6px 11px;font-size:13px}
+  .slide .info{padding:20px}
+  /* event */
+  .ehg{grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start}.ep .poster{padding:8px;border-radius:14px}.ep .poster .ppanel{display:none}.ep .poster .badge{margin:auto}
+  .ehero h1{font-size:clamp(28px,8vw,40px)!important}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.tabs button{flex:none}
+  /* booked banner */
+  .done .wrap{flex-direction:column;align-items:flex-start;gap:12px}.done .wrap>*{flex:none!important;width:100%}.done .ok{width:48px!important}.done .wrap>.btn,.done .wrap>a.btn{width:100%}
+  .done h1{font-size:clamp(30px,9vw,40px)!important}
+  /* console */
+  .cm{padding:20px 14px!important}
+  .side{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:6px;padding:10px 12px!important;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .side small{display:none}.side a{flex:none;padding:9px 12px}
+}
+@media(max-width:560px){
+  .stepper{gap:6px;font-size:13px;margin-top:18px}.stepper li+li::before{width:14px}
+  .stepper li:not(.on),.stepper .sdone a{font-size:0;gap:0}.stepper li:not(.on) i{font-size:12px}
+  .ov-kpis,.an-k{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  .ov-kpi{padding:14px 12px}.ov-kpi b{font-size:22px}.ov-kh{gap:8px}.ov-kh small{font-size:12px;line-height:1.3}.ov-ic{width:28px;height:28px}.ov-ic svg{width:15px;height:15px}
+  .ov-spark{display:none}.ov-kf{min-height:0;flex-wrap:wrap;gap:4px}.ov-kf .small{font-size:11px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.kpi{padding:14px!important}
+  .ov-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ov-head h1,.cm>h1{font-size:30px}
+  .ov-plot{min-height:180px}.ov-xl span{font-size:9px}
+  .an-plot{height:220px}.an-x span:nth-child(even){display:none}
+  .an-tools select{max-width:100%;flex:1 1 100%}
+}
+@media(max-width:440px){.mtl{display:none}.mti{display:block}.top .mtb{padding:0 11px}.brand span{display:none}.nav a{padding:8px 8px}.top .wrap{padding-left:16px;padding-right:16px}}
+@media(max-width:760px){.ehg{grid-template-columns:minmax(0,1fr)}.ehg .ep{display:none}#jump{width:100%}}
 </style>
 </body>
 </html>
