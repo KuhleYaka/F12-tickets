@@ -2,7 +2,7 @@
 
 A demo ticketing platform for Four12 Global (F12) events: conferences, Regional Equips and gatherings. It is built as an alternative to Quicket and TicketPro.
 
-**Live demo:** https://kuhleyaka.github.io/f12-tickets/
+**Live demo:** https://kuhleyaka.github.io/F12-tickets/
 
 ## What it does
 - **Members:** browse events, choose tickets, pay online and get QR tickets. They can request refunds up to 14 days before the event.
