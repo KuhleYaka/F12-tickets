@@ -378,7 +378,7 @@ const photoBg = (e, tint) => `${tint}, url('${photoFor(e)}') center/cover no-rep
 const posterHTML = (e, big) => {
   const kind = /^Regional Equip/.test(e.name) ? 'REGIONAL EQUIP' : e.kind.toUpperCase();
   const title = e.name.replace(/^Regional Equip /, '');
-  return `<div class="poster" style="background:${photoBg(e, e.kind === 'Equip' ? 'linear-gradient(160deg, rgba(215,38,46,.82), rgba(140,16,22,.9))' : 'linear-gradient(160deg, rgba(22,19,15,.72), rgba(22,19,15,.9))')}"><span class="badge"><img src="mark.png" alt=""></span><div class="ppanel"><small>${esc(kind)}</small><div class="t">${esc(title.toUpperCase())}</div><div class="d">${esc(range(e).toUpperCase())} ’${String(pd(e.start).getFullYear()).slice(2)}</div><div class="l">${esc(e.place.toUpperCase())}</div></div>${big ? '<span class="site">Four12Global.com</span>' : ''}</div>`;
+  return `<div class="poster" style="background:${photoBg(e, e.kind === 'Equip' ? 'linear-gradient(160deg, rgba(215,38,46,.55), rgba(140,16,22,.75))' : 'linear-gradient(160deg, rgba(22,19,15,.45), rgba(22,19,15,.75))')}"><span class="badge"><img src="mark.png" alt=""></span><div class="ppanel"><small>${esc(kind)}</small><div class="t">${esc(title.toUpperCase())}</div><div class="d">${esc(range(e).toUpperCase())} ’${String(pd(e.start).getFullYear()).slice(2)}</div><div class="l">${esc(e.place.toUpperCase())}</div></div>${big ? '<span class="site">Four12Global.com</span>' : ''}</div>`;
 };
 let browse = { country: 'All', month: 'All', sort: 'date' };
 
@@ -436,7 +436,7 @@ function home() {
     $('#evgrid').innerHTML = list.length ? list.map((e) => {
       const left = Math.max(0, e.cap - soldFor(e)); const a = pd(e.start);
       return `<a class="ev" href="#event-${esc(e.id)}">
-        <div class="dhead" style="background:${photoBg(e, `linear-gradient(90deg, ${KCOL[e.kind] || KCOL.Equip} 35%, ${(KCOL[e.kind] || KCOL.Equip)}B3)`)}"><b>${esc(range(e))}</b><span>${esc(e.kind.toUpperCase())}</span></div>
+        <div class="dhead" style="background:${photoBg(e, `linear-gradient(90deg, ${KCOL[e.kind] || KCOL.Equip}F2 20%, ${(KCOL[e.kind] || KCOL.Equip)}55)`)}"><b>${esc(range(e))}</b><span>${esc(e.kind.toUpperCase())}</span></div>
         <div class="body">
           <div class="tagrow"><span class="tag ${KCLS[e.kind] || 'k1'}">${esc(e.kind)}</span>${left < 150 && left > 0 ? `<span class="tag hot">${left} left</span>` : e.status === 'Opens soon' || e.status === 'Leaders only' ? `<span class="tag grey-t">${esc(e.status)}</span>` : ''}</div>
           <h3>${esc(e.name)}</h3>
@@ -474,7 +474,7 @@ function eventPage(id) {
   if (!cart || cart.eventId !== id) cart = { eventId: id, qty: Object.fromEntries(e.tiers.map((t) => [t.id, 0])), lunch: false, sponsor: 0, promo: '' };
   const days = Math.min(4, Math.round((pd(e.end) - pd(e.start)) / 864e5) + 1);
   app.innerHTML = `
-  <section class="ehero" style="background:${photoBg(e, 'linear-gradient(90deg, rgba(22,19,15,.94) 30%, rgba(22,19,15,.6))')}"><div class="wrap ehg">
+  <section class="ehero" style="background:${photoBg(e, 'linear-gradient(90deg, rgba(22,19,15,.88) 0%, rgba(22,19,15,.6) 45%, rgba(22,19,15,.15) 100%)')}"><div class="wrap ehg">
     <div class="ep">${posterHTML(e, false)}</div>
     <div>
       <div class="crumbs"><a href="#home">All events</a> / ${esc(KLAB[e.kind] || e.kind)} / ${esc(country(e))}</div>
@@ -747,7 +747,7 @@ function tickets() {
   const t = o.tickets[idx];
   if (viewTicket.fresh) { freshId = o.id; viewTicket.fresh = false; } const fresh = freshId === o.id;
   app.innerHTML = `
-  ${fresh ? `<section class="done" style="background:${photoBg(e, 'linear-gradient(90deg, rgba(22,19,15,.94) 35%, rgba(22,19,15,.7))')}"><div class="wrap"><div class="ok">${ICON.check}</div><div style="flex:1"><h1>${o.status === 'Paid' ? 'You’re booked!' : 'Seats reserved!'}</h1><div style="color:rgba(255,255,255,.85)">Order ${esc(o.id)} · tickets sent to ${esc(o.email)} and WhatsApp${o.status !== 'Paid' ? ' · pay at your church office within 48 hours, reference ' + esc(o.id) : ''}</div></div><a class="btn ghost" href="#home" style="color:#fff">Browse more events</a></div></section>` : `<div class="wrap"><h1 style="font-size:clamp(34px,5vw,48px);font-weight:700;margin-top:32px">My tickets</h1></div>`}
+  ${fresh ? `<section class="done" style="background:${photoBg(e, 'linear-gradient(90deg, rgba(22,19,15,.88) 0%, rgba(22,19,15,.6) 45%, rgba(22,19,15,.2) 100%)')}"><div class="wrap"><div class="ok">${ICON.check}</div><div style="flex:1"><h1>${o.status === 'Paid' ? 'You’re booked!' : 'Seats reserved!'}</h1><div style="color:rgba(255,255,255,.85)">Order ${esc(o.id)} · tickets sent to ${esc(o.email)} and WhatsApp${o.status !== 'Paid' ? ' · pay at your church office within 48 hours, reference ' + esc(o.id) : ''}</div></div><a class="btn ghost" href="#home" style="color:#fff">Browse more events</a></div></section>` : `<div class="wrap"><h1 style="font-size:clamp(34px,5vw,48px);font-weight:700;margin-top:32px">My tickets</h1></div>`}
   <div class="wrap tk">
     ${t ? `<div class="pass" aria-label="Ticket">
       <div class="ph"><div class="row"><span>${esc(t.tier.toUpperCase())}</span><span>ADMIT ONE</span></div><h2>${esc(e.name)}</h2><div style="font-size:14px">${esc(range(e))} ${pd(e.start).getFullYear()} · ${esc(e.place)}</div></div>
@@ -1040,7 +1040,7 @@ input,select,textarea{border-radius:10px}
 footer{background:#16130F}
 /* home hero band */
 .mk-hd{position:relative;isolation:isolate;color:#fff;padding:48px 24px 40px!important}
-.mk-hd::before{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;background:linear-gradient(180deg,rgba(22,19,15,.5),rgba(22,19,15,.82) 50%,#16130F),url('worship.jpg') center 30%/cover no-repeat,#16130F}
+.mk-hd::before{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;background:linear-gradient(180deg,rgba(22,19,15,.35),rgba(22,19,15,.7) 55%,#16130F),url('worship.jpg') center 30%/cover no-repeat,#16130F}
 .mk-hd h1{font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:-.035em}.mk-hd p{color:rgba(255,255,255,.7)}
 .slide{background:#211C18;border-color:#2E2823;color:#fff}.slide .meta{color:rgba(255,255,255,.72)}.slide h2{font-weight:900}
 .slide .price{color:rgba(255,255,255,.7)}.slide .price b{color:#fff}.slide .muted{color:rgba(255,255,255,.6)!important}
@@ -1056,7 +1056,7 @@ footer{background:#16130F}
 .duo a:first-child{background:var(--red)!important}.duo a:last-child{background:#16130F!important}.duo .btn.light{color:#16130F!important}
 /* event page, booking banner, checkout summary */
 .ehero,.done{background:#16130F}
-.ehero h1,.done h1{font-weight:900;letter-spacing:-.035em}
+.ehero h1,.done h1,.dhead b{text-shadow:0 2px 12px rgba(0,0,0,.35)}.ehero h1,.done h1{font-weight:900;letter-spacing:-.035em}
 .sum{background:#16130F;border-radius:14px}
 .pass{border-radius:16px}
 .tabs button[aria-selected=true]{background:#16130F;color:#fff}
