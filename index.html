@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F12 Tickets</title>
+<meta name="claude:search" content="A working demo of F12 Tickets, the ticket shop for Four12 church events, like Quicket or TicketPro. Visitors browse conferences and Regional Equips, choose tickets, check out and get QR tickets; organisers see sales, create events, manage attendees and check people in at the door. Clean white design in Four12 red and teal with the Quicksand font.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--card:#FFFFFF;--ink:#1E1F21;--mute:#6B6F73;--line:#E7EAEC;--soft:#F5F6F7;--red:#A6201A;--red-ink:#A6201A;--redsoft:#FBEDEC;--dark:#1E566F;--hero:#A6201A;--teal-ink:#1E566F;--green:#1B7F3B;--greensoft:#E6F4EA;--amber:#8A4B00;--ambersoft:#FFF1DC}
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Quicksand,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Quicksand,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:100px;letter-spacing:.02em;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;transition:background .2s,transform .2s}
+.btn:hover{background:#8E1A15}.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.6;cursor:progress}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}.btn.ghost:hover{background:rgba(127,127,127,.12)}
+.btn.light{background:#fff;color:#A6201A}.btn.light:hover{background:#FBEDEC}.btn.dark{background:var(--dark);color:#fff}.btn.dark:hover{background:#174559}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 2px 10px rgba(30,31,33,.04)}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.muted{color:var(--mute)}.small{font-size:13px}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea{padding:12px 14px;min-height:90px}
+.err{color:var(--red-ink);font-size:13px;margin-top:6px;font-weight:600}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--red-ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);color:var(--ink);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--teal-ink)}
+.brand img{height:42px;width:auto}
+.brand span{padding-left:12px;border-left:1px solid var(--line);font:700 13px Quicksand,sans-serif;letter-spacing:.25em}
+.nav{display:flex;gap:4px;flex-wrap:wrap}.hs{flex:1 1 240px;max-width:380px;margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 6px 0 14px;color:var(--mute)}.hs input{border:0;background:transparent;min-height:42px;padding:0 6px}.hs input:focus{outline:none}.hs:focus-within{outline:3px solid var(--red);outline-offset:2px}.top .btn .count{background:#fff;color:var(--red)}
+.nav a{color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;padding:10px 12px;border-radius:10px}
+.nav a:hover{color:var(--ink);background:var(--soft)}.nav a[aria-current=page]{color:var(--red-ink);background:var(--soft)}
+.mode{font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}.mode.live{background:var(--greensoft);color:var(--green)}.top .count{background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;margin-left:6px}
+@media(max-width:760px){.hs{order:4;flex-basis:100%;max-width:none;margin-bottom:8px}.nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:8px}.nav a{flex:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="F12 Tickets home"><img src="logo.png" alt="Four12"><span>TICKETS</span></a>
+    <form class="hs" id="hs" role="search"><label class="sr" for="hq">Search Four12 events</label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search events, cities or countries"></form>
+    <nav class="nav" aria-label="Main">
+      <a href="#home" data-nav="home">Events</a>
+      <a href="#console" data-nav="console">Organisers</a>
+    </nav>
+    <a class="btn" href="#tickets" data-nav="tickets" style="min-height:44px">My tickets<span class="count" id="tcount" hidden></span></a>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"><div class="wrap" style="padding:80px 24px"><h1>F12 Events</h1><p class="muted">Loading events…</p></div></main>
+
+<style>
+footer{background:#222222;color:#D6DBE1;margin-top:72px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;padding-block:32px;font-size:14px}
+footer img{height:32px;filter:brightness(0) invert(1)}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}footer a{color:#D6DBE1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:12px;font-weight:600;z-index:50;box-shadow:0 12px 40px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+</style>
+<footer>
+  <div class="wrap">
+    <img src="logo.png" alt="Four12">
+    <nav aria-label="Footer"><a href="#console">Organisers</a><a href="#tickets">My tickets</a><a href="https://four12global.com">four12global.com</a></nav>
+    <span class="mode" id="mode" role="status">Connecting…</span><span>F12 Tickets · the official ticket shop for Four12 Global NPC events · Demo: no real payments are taken</span>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- view styles -->
+<style>
+/* payment */
+.modal{position:fixed;inset:0;background:rgba(14,26,32,.55);display:grid;place-items:center;padding:16px;z-index:60}
+.sheet{background:var(--card);color:var(--ink);border-radius:22px;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.ph2{background:var(--hero);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+.ph2 small{font-weight:700;font-size:12px;letter-spacing:.08em}.ph2 b{display:block;font-size:28px}
+.x{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;cursor:pointer}
+.pb{padding:20px;display:grid;gap:10px}.pb h3{font-size:20px;margin:0}
+.popt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;min-height:60px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;gap:2px}
+.popt:hover{border-color:var(--red)}.popt span{font-size:13px;color:var(--mute)}
+.tm{font-size:12px;color:var(--mute);padding:0 20px 18px;margin:0}
+.spin{width:44px;height:44px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:16px auto 0;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.ctr{text-align:center;margin:0}.okc{width:64px;height:64px;border-radius:32px;background:var(--greensoft);display:grid;place-items:center;margin:8px auto 0}
+.pq{display:grid;place-items:center;background:#fff;padding:12px;border-radius:12px}.pq img,.pq canvas{width:180px!important;height:180px!important}
+.row2{display:flex;gap:10px;flex-wrap:wrap}.row2 .btn{flex:1 1 140px}
+/* home */
+.mk-hd{padding:28px 0 8px}
+.mk-hd h1{font-size:clamp(28px,4vw,40px);font-weight:700}
+.mk-hd p{margin:6px 0 0;color:var(--mute)}
+.fc-wrap{position:relative;margin-top:18px}
+.fc{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px;scrollbar-width:none}
+.fc::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:0;border-radius:24px;overflow:hidden;background:#F7F7F8;border:1px solid var(--line);text-decoration:none}
+.slide .poster{border-radius:0;box-shadow:none;aspect-ratio:1}
+.slide .info{padding:32px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.slide h2{font-size:clamp(28px,3.6vw,44px);font-weight:700}
+.slide .meta{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:16px}
+.slide .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.slide .price{font-size:14px;color:var(--mute)}.slide .price b{display:block;font-size:24px;color:var(--ink)}
+.fc-nav{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+.fc-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:20px;box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--red);width:22px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:28px}
+.cat{display:flex;gap:12px;align-items:center;min-height:68px;padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
+.cat:hover{box-shadow:0 8px 22px rgba(30,31,33,.08)}
+.cat[aria-pressed=true]{border:2px solid var(--red);background:var(--redsoft)}
+.cat i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;font-style:normal;color:#fff}
+.cat b{display:block;font-size:15px}.cat span{font-size:13px;color:var(--mute)}
+.browse{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-top:32px;align-items:start}
+.filters{padding:20px;position:sticky;top:92px;display:grid;gap:18px}
+.filters h3{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:700}
+.filters label.r{display:flex;gap:10px;align-items:center;font-weight:500;font-size:15px;margin:0;min-height:36px;cursor:pointer}
+.filters label.r input{width:18px;min-height:18px;height:18px;margin:0;accent-color:var(--red)}
+.filters .n{margin-left:auto;font-size:12px;color:var(--mute)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rhead h2{font-size:24px;font-weight:700}
+.active{display:flex;gap:6px;flex-wrap:wrap}
+.active button{min-height:34px;padding:0 12px;border-radius:999px;border:0;background:var(--soft);font-size:13px;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:20px}
+.ev{display:flex;flex-direction:column;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+.ev:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(30,31,33,.12)}
+.ev .cover{position:relative}
+.poster{color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:22px}
+.poster .badge{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center}.poster .badge img{width:34px}
+.poster .ppanel{width:82%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:16px 10px}
+.poster small{display:block;font-size:10px;font-weight:700;letter-spacing:.25em}
+.poster .t{font-size:22px;font-weight:600;line-height:1.1;margin-top:4px}
+.poster .d{font-size:20px;font-weight:700;margin-top:8px}
+.poster .l{font-size:9px;font-weight:700;letter-spacing:.2em;margin-top:6px}
+.poster .site{background:#fff;color:#1E566F;font-size:11px;font-weight:700;padding:4px 12px;border-radius:999px}
+.ev .poster{aspect-ratio:16/11;gap:8px;padding:14px}.ev .poster .badge{width:36px;height:36px}.ev .poster .badge img{width:24px}
+.ev .poster .ppanel{padding:10px 6px}.ev .poster .t{font-size:16px}.ev .poster .d{font-size:14px;margin-top:4px}.ev .poster small{font-size:8px}.ev .poster .l{display:none}
+.dbadge{position:absolute;left:12px;top:12px;background:#fff;border-radius:12px;text-align:center;min-width:50px;box-shadow:0 6px 18px rgba(0,0,0,.15);overflow:hidden}
+.dbadge small{display:block;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 0;letter-spacing:.08em}
+.dbadge b{display:block;font-size:20px;padding:1px 8px 3px;color:var(--ink)}
+.ev .body{padding:14px 16px 16px;display:grid;gap:6px;flex:1}
+.ev .tagrow{display:flex;gap:6px;flex-wrap:wrap}
+.k1{background:#E3EEF2;color:#1E566F}.k2{background:var(--redsoft);color:var(--red-ink)}.k3{background:#E2F2F1;color:#176B6B}.hot{background:#FFF1DC;color:#8A4B00}
+.ev h3{font-size:17px;font-weight:700}
+.ev .meta{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:14px}
+.ev .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.ev .foot small{display:block;font-size:12px;color:var(--mute)}.ev .foot strong{font-size:16px}
+.ev .go{background:var(--red);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;padding-top:48px}
+.duo a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px;border-radius:22px;text-decoration:none;color:#fff}
+.duo h3{font-size:22px}.duo p{margin:4px 0 0;opacity:.9;font-size:15px}.duo span.btn{flex:none}
+.sec{padding-top:56px}.empty{padding:40px 24px;text-align:center}
+@media(max-width:900px){.browse{grid-template-columns:minmax(0,1fr)}.filters{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.slide{grid-template-columns:minmax(0,1fr)}.slide .poster{aspect-ratio:16/10}.slide .info{padding:22px}.fc-nav{top:12px;bottom:auto}}
+/* event */
+.ehero{background:var(--hero);color:#fff;padding:36px 0 44px}
+.ehg{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:center}.ep .poster{border-radius:20px;aspect-ratio:1;box-shadow:0 18px 44px rgba(0,0,0,.25);gap:8px;padding:14px}.ep .poster .badge{width:38px;height:38px}.ep .poster .badge img{width:26px}.ep .poster .ppanel{padding:10px 6px}.ep .poster .t{font-size:16px}.ep .poster .d{font-size:14px}.ep .poster small{font-size:8px}.ep .poster .l{font-size:7px}@media(max-width:700px){.ehg{grid-template-columns:minmax(0,1fr)}.ep{max-width:180px}}.ehero h1{font-size:clamp(38px,6vw,62px);font-weight:700;margin:10px 0 16px}
+.crumbs{font-size:14px;color:rgba(255,255,255,.8)}.crumbs a{color:rgba(255,255,255,.8)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pills span{background:rgba(255,255,255,.12);padding:9px 14px;border-radius:999px;font-size:14px}.pills .hot{background:#fff;color:#A6201A;font-weight:700}
+.elay{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;padding-top:32px}
+.elay section.card{padding:26px;margin-bottom:20px}
+.elay h2{font-size:24px;font-weight:700;margin-bottom:12px}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--dark);color:#fff}
+.sess{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.sess b{font-family:Quicksand,sans-serif}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.facts .card{padding:20px}.facts small{display:block;font-weight:700;color:var(--red-ink);font-size:12px;margin-bottom:6px}
+.panel{position:sticky;top:92px;padding:24px;box-shadow:0 16px 40px rgba(22,19,15,.08)}
+.tier{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.tier .nm{font-weight:700}.tier .nt{font-size:13px;color:var(--mute)}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;display:grid;place-items:center}
+.step button.add{background:var(--dark);color:#fff;border-color:var(--dark)}
+.step button:disabled{opacity:.35;cursor:not-allowed}
+.step output{width:22px;text-align:center;font-weight:700}
+.left{font-size:12px;color:var(--mute);grid-column:1/-1;display:flex;gap:8px;align-items:center}.left .bar{flex:1;max-width:140px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+.opt[aria-pressed=true]{border:2px solid var(--red);background:var(--redsoft)}
+.opt b{display:block}.opt span{font-size:13px;color:var(--mute)}
+.total{display:flex;justify-content:space-between;align-items:flex-end;margin:16px 0}
+.total b{font:700 32px Quicksand,sans-serif;letter-spacing:-.02em}
+.promo{display:flex;gap:8px;margin-top:12px}.promo input{min-height:44px}.promo button{min-height:44px}
+@media(max-width:900px){.elay{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+
+/* checkout */
+.steps-line{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:28px 0 8px}.steps-line b{color:var(--ink)}
+.co{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.co form>section{padding:24px;margin-bottom:20px}
+.co h2{font-size:22px;font-weight:700;margin-bottom:16px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.att{border:1px solid var(--line);border-radius:14px;padding:14px}
+.att small{display:block;font-weight:700;color:var(--red-ink);font-size:12px;margin-bottom:8px}
+.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.pay label{margin:0;display:flex;gap:12px;align-items:flex-start;min-height:72px;padding:14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-weight:400}
+.pay input{width:20px;min-height:20px;height:20px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.pay label:has(input:checked){border:2px solid var(--red);background:var(--redsoft)}
+.pay b{display:block;font-size:15px}.pay span{font-size:13px;color:var(--mute)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin-top:16px}
+.consent input{width:20px;min-height:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
+.sum{background:var(--dark);color:#fff;border-radius:20px;padding:26px;position:sticky;top:92px}
+.sum .ln{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+.sum hr{border:0;border-top:1px solid rgba(255,255,255,.2);margin:12px 0}
+.sum .tt{display:flex;justify-content:space-between;align-items:baseline}.sum .tt b{font:700 34px Quicksand,sans-serif}
+.hold{background:rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;font-size:13px;display:inline-block;margin-bottom:14px}
+@media(max-width:900px){.co{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+
+/* tickets */
+.done{background:var(--hero);color:#fff;padding:32px 0 40px}
+.done .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.done .ok{width:56px;height:56px;border-radius:28px;background:#fff;display:grid;place-items:center;flex:none}
+.done h1{font-size:clamp(32px,5vw,46px);font-weight:700}
+.tk{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start;padding-top:32px}
+.pass{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 18px 50px rgba(22,19,15,.14);position:relative}
+.pass .ph{background:var(--red);color:#fff;padding:22px 24px}
+.pass .ph .row{display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.pass .ph h2{font-size:26px;font-weight:700;margin:6px 0 4px}
+.qr{padding:24px;display:grid;place-items:center;background:#fff}
+.qr canvas,.qr img{width:220px!important;height:220px!important}
+.perf{border-top:2px dashed var(--line);margin:0 18px}
+.pass .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px 24px 24px;font-size:14px}
+.pass .info small{display:block;color:var(--mute);font-size:12px}.pass .info b{font-size:15px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+.trow[aria-current=true]{border:2px solid var(--red);background:var(--redsoft)}
+.trow b{display:block}.trow span{font-size:13px;color:var(--mute)}
+.note{border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;margin-bottom:12px}.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:16px 0}
+.order{padding:22px;margin-bottom:20px}
+@media(max-width:860px){.tk{grid-template-columns:minmax(0,1fr)}}
+
+/* console */
+.con{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 72px)}
+.side{background:var(--dark);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.side a{color:rgba(255,255,255,.85);text-decoration:none;padding:12px;border-radius:10px;font-weight:600;font-size:15px;display:flex;justify-content:space-between}
+.side a:hover{background:rgba(255,255,255,.06);color:#fff}.side a[aria-current=page]{background:var(--red);color:#fff}
+.side small{color:rgba(255,255,255,.65);font-size:12px;padding:16px 12px 6px;font-weight:700}
+.cm{padding:28px 32px 48px}
+.cm h1{font-size:clamp(30px,4vw,38px);font-weight:700;margin:4px 0 22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:18px}
+.kpi{padding:20px}.kpi small{color:var(--mute);font-size:13px}.kpi b{display:block;font:700 32px Quicksand,sans-serif;letter-spacing:-.02em;margin:4px 0}
+.kpi.hot{background:var(--red);color:#fff;border-color:var(--red)}.kpi.hot small,.kpi.hot span{color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:18px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:12px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;font-size:11px;color:var(--mute)}
+.chart i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--dark)}.chart div:last-child i{background:var(--red)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.ok-t{background:var(--greensoft);color:var(--green)}.warn-t{background:var(--ambersoft);color:var(--amber)}.red-t{background:var(--redsoft);color:var(--red-ink)}.grey-t{background:var(--soft);color:var(--mute)}
+.lnk{background:none;border:0;color:var(--red-ink);font-weight:600;cursor:pointer;padding:8px 6px;min-height:40px}
+.scan{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.cam{background:#123A4B;border-radius:20px;min-height:340px;display:grid;place-items:center;position:relative;overflow:hidden}
+.cam .fr{width:220px;height:220px;border:4px solid #fff;border-radius:22px}
+.cam .ln{position:absolute;left:calc(50% - 100px);width:200px;height:3px;background:var(--red);top:50%;animation:sweep 2.2s ease-in-out infinite}
+@keyframes sweep{0%,100%{transform:translateY(-90px)}50%{transform:translateY(90px)}}
+.res{border-radius:20px;padding:24px;color:#fff;min-height:150px}
+.res small{font-weight:700;font-size:13px}.res b{display:block;font:700 30px Quicksand,sans-serif;margin:6px 0}
+@media(max-width:900px){.con{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto}.side a{flex:none}.side small{display:none}.two,.scan{grid-template-columns:minmax(0,1fr)}.cm{padding:24px 16px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+const ICON = {
+  cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  check: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+};
+
+/* ---------- data ---------- */
+const CUR = { ZAR: 'R', NAD: 'N$', EUR: '€', AUD: 'A$', CAD: 'C$', GBP: '£', USD: '$' };
+const tiers = (c, p) => [
+  { id: 'early', name: 'Early bird', note: 'All sessions · limited', price: p[0], cap: 400 },
+  { id: 'std', name: 'Standard', note: 'All sessions', price: p[1], cap: 600 },
+  { id: 'youth', name: 'Youth (13–18)', note: 'Includes the youth track', price: p[2], cap: 200 },
+  { id: 'kids', name: "Kids' church (0–12)", note: 'Free · registration required', price: 0, cap: 150 },
+];
+const SEED = [
+  ['elders-eu', 'Elders Connect European', 'Conference', 'Hoddesdon, England', '2027-01-25', '2027-01-28', 'GBP', [180, 220, 0], 120, 96, 'Leaders only'],
+  ['bike-nam', 'Bike Outreach to Namibia', 'Gathering', 'Windhoek, Namibia', '2027-03-13', '2027-03-28', 'NAD', [2400, 2900, 0], 60, 41, 'Registration open'],
+  ['equip-nam', 'Regional Equip Namibia', 'Equip', 'Windhoek, Namibia', '2027-03-19', '2027-03-21', 'NAD', [380, 480, 240], 400, 310, 'Selling fast'],
+  ['equip-aus', 'Regional Equip Australasia', 'Equip', 'Adelaide, Australia', '2027-04-23', '2027-04-24', 'AUD', [95, 120, 60], 300, 140, 'On sale'],
+  ['equip-kzn', 'Regional Equip KwaZulu-Natal', 'Equip', 'Pongola, KwaZulu-Natal', '2027-04-24', '2027-04-27', 'ZAR', [450, 600, 300], 600, 455, 'On sale'],
+  ['women-gbr', 'Women in Leadership Retreat', 'Gathering', 'Horsham, England', '2027-05-07', '2027-05-09', 'GBP', [160, 195, 0], 150, 88, 'On sale'],
+  ['equip-crsa', 'Regional Equip Central RSA', 'Equip', 'Bloemfontein, Free State', '2027-05-21', '2027-05-22', 'ZAR', [350, 450, 220], 350, 220, 'On sale'],
+  ['inland', 'Inland Gathering', 'Gathering', 'Komani, Eastern Cape', '2027-05-21', '2027-05-23', 'ZAR', [300, 380, 180], 400, 190, 'On sale'],
+  ['equip-can', 'Regional Equip Canada', 'Equip', 'Grunthal, Manitoba', '2027-05-27', '2027-05-29', 'CAD', [110, 145, 70], 250, 96, 'On sale'],
+  ['eastcoast', 'East Coast Gathering', 'Gathering', 'East London, Eastern Cape', '2027-06-04', '2027-06-06', 'ZAR', [300, 380, 180], 400, 160, 'On sale'],
+  ['conf-eu', 'Conference in Europe', 'Conference', 'Gorinchem, Netherlands', '2027-07-15', '2027-07-18', 'EUR', [95, 120, 60], 800, 0, 'Opens soon'],
+  ['equip-scape', 'Regional Equip Southern Cape', 'Equip', 'Oudtshoorn, Western Cape', '2027-08-04', '2027-08-07', 'ZAR', [400, 520, 260], 450, 210, 'On sale'],
+  ['equip-gp', 'Regional Equip Gauteng', 'Equip', 'Johannesburg, Gauteng', '2027-08-11', '2027-08-14', 'ZAR', [450, 600, 300], 1200, 840, 'Early bird'],
+  ['equip-ec', 'Regional Equip Eastern Cape', 'Equip', 'Gqeberha, Eastern Cape', '2027-08-18', '2027-08-21', 'ZAR', [400, 520, 260], 700, 559, 'On sale'],
+  ['equip-wc', 'Regional Equip Western Cape', 'Equip', 'Cape Town, Western Cape', '2027-08-25', '2027-08-28', 'ZAR', [450, 600, 300], 900, 380, 'On sale'],
+].map(([id, name, kind, place, start, end, cur, p, cap, sold, status]) => ({ id, name, kind, place, start, end, cur, tiers: tiers(cur, p), cap, sold, status }));
+
+const LKEY = 'f12-events-demo-v2', MKEY = 'f12-events-mine';
+let store = { orders: [], events: [], scans: [] };
+try { const s = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (s && Array.isArray(s.orders)) store = { orders: s.orders, events: s.events || [], scans: s.scans || [] }; } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem(LKEY, JSON.stringify(store)); } catch (e) {} };
+let mine = []; try { mine = JSON.parse(localStorage.getItem(MKEY) || '[]'); } catch (e) {}
+const saveMine = () => { try { localStorage.setItem(MKEY, JSON.stringify(mine)); } catch (e) {} };
+const plain = (o) => JSON.parse(JSON.stringify(o));
+let db = null, live = false;
+const setMode = () => { const m = document.getElementById('mode'); if (m) { m.textContent = live ? 'Live · syncs across devices' : 'Demo · saved on this device'; m.classList.toggle('live', live); } };
+async function put(col, id, obj) {
+  if (db && live) { try { await db.doc(col + '/' + id).set(plain(obj)); return; } catch (e) { live = false; setMode(); toast('Could not save to the shared demo, so this was saved on this device.'); } }
+  saveLocal();
+}
+const newId = () => 'F12-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random() * 36).toString(36).toUpperCase();
+const addOrder = (o) => { store.orders.unshift(o); mine.unshift(o.id); saveMine(); put('orders', o.id, o); updCount(); };
+const persistOrder = (o) => put('orders', o.id, o);
+const addEvent = (ev) => { store.events.push(ev); put('events', ev.id, ev); };
+const addScan = (sc) => { store.scans.unshift(sc); store.scans = store.scans.slice(0, 60); put('scans', sc.id, sc); };
+const myOrders = () => store.orders.filter((o) => mine.includes(o.id));
+
+const allEvents = () => [...SEED, ...store.events].sort((a, b) => a.start.localeCompare(b.start));
+const findEvent = (id) => allEvents().find((e) => e.id === id);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const range = (e) => { const a = pd(e.start), b = pd(e.end); return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON[a.getMonth()]}` : `${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`; };
+const money = (cur, n) => n === 0 ? 'Free' : `${CUR[cur] || ''} ${Math.round(n).toLocaleString('en-ZA')}`;
+const bandColor = (k) => ({ Equip: '#1E566F', Conference: '#A6201A', Gathering: '#176B6B' }[k] || '#1E566F');
+const soldFor = (e) => e.sold + store.orders.filter((o) => o.eventId === e.id).reduce((s, o) => s + o.tickets.filter((t) => !t.refunded).length, 0);
+
+let toastT;
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3200); };
+const updCount = () => { const n = myOrders().reduce((s, o) => s + o.tickets.length, 0); const c = $('#tcount'); c.hidden = !n; c.textContent = n; };
+
+/* ---------- state ---------- */
+let filter = { q: '', kind: 'All' };
+let cart = null; // {eventId, qty:{}, lunch, sponsor, promo}
+let day = 0;
+let viewTicket = { order: null, idx: 0 }; let freshId = null;
+let holdEnd = 0;
+let timers = [];
+const clearTimers = () => { timers.forEach(clearInterval); timers = []; };
+
+/* ---------- views ---------- */
+const POST = { Equip: 'radial-gradient(circle at 30% 20%, #2B7591, #1E566F 55%, #163F52)', Conference: 'radial-gradient(circle at 30% 20%, #C5342C, #A6201A 60%, #841610)', Gathering: 'radial-gradient(circle at 30% 20%, #2A9696, #1A7474 60%, #125858)' };
+const KCLS = { Equip: 'k1', Conference: 'k2', Gathering: 'k3' };
+const KCOL = { Equip: '#1E566F', Conference: '#A6201A', Gathering: '#1A7474' };
+const KLAB = { All: 'All events', Equip: 'Regional Equips', Conference: 'Conferences', Gathering: 'Gatherings' };
+const ic = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5.2-5-5.8"/>',
+};
+const KIC = { All: IC.grid, Equip: IC.book, Conference: IC.mic, Gathering: IC.users };
+const country = (e) => /England|United Kingdom/.test(e.place) ? 'United Kingdom' : /Namibia/.test(e.place) ? 'Namibia' : /Australia/.test(e.place) ? 'Australia' : /Netherlands|Europe/.test(e.place) ? 'Netherlands' : /Manitoba|Canada/.test(e.place) ? 'Canada' : /USA|United States/.test(e.place) ? 'United States' : 'South Africa';
+const fromPrice = (e) => { const p = e.tiers.filter((t) => t.price > 0).map((t) => t.price); return p.length ? Math.min(...p) : 0; };
+const posterHTML = (e, big) => {
+  const kind = /^Regional Equip/.test(e.name) ? 'REGIONAL EQUIP' : e.kind.toUpperCase();
+  const title = e.name.replace(/^Regional Equip /, '');
+  return `<div class="poster" style="background:${POST[e.kind] || POST.Equip}"><span class="badge"><img src="mark.png" alt=""></span><div class="ppanel"><small>${esc(kind)}</small><div class="t">${esc(title.toUpperCase())}</div><div class="d">${esc(range(e).toUpperCase())} ’${String(pd(e.start).getFullYear()).slice(2)}</div><div class="l">${esc(e.place.toUpperCase())}</div></div>${big ? '<span class="site">Four12Global.com</span>' : ''}</div>`;
+};
+let browse = { country: 'All', month: 'All', sort: 'date' };
+
+function home() {
+  const evs = allEvents();
+  const featured = ['equip-gp', 'conf-eu', 'equip-nam'].map(findEvent).filter(Boolean);
+  const counts = { All: evs.length }; evs.forEach((e) => (counts[e.kind] = (counts[e.kind] || 0) + 1));
+  const countries = ['All', ...[...new Set(evs.map(country))].sort()];
+  app.innerHTML = `
+  <section class="wrap mk-hd">
+    <h1>Tickets for Four12 events</h1>
+    <p>The official ticket shop for Regional Equips, conferences and gatherings. No booking fees.</p>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" aria-label="Featured events" tabindex="0">${featured.map((e, i) => `
+        <a class="slide" href="#event-${esc(e.id)}">${posterHTML(e, true)}
+          <div class="info">
+            <div><span class="tag ${KCLS[e.kind]}">${i === 0 ? 'Featured · early bird ends 30 April 2027' : 'Featured'}</span></div>
+            <h2>${esc(e.name)} ${pd(e.start).getFullYear()}</h2>
+            <div class="meta">${ICON.cal}${esc(range(e))} ${pd(e.start).getFullYear()}</div>
+            <div class="meta">${ICON.pin}${esc(e.place)}</div>
+            <div class="row"><span class="price">From<b>${esc(money(e.cur, fromPrice(e)))}</b></span><span class="btn">Get tickets</span>${i === 0 ? '<span class="muted small" id="cdt"></span>' : ''}</div>
+          </div></a>`).join('')}</div>
+      <div class="fc-nav"><button aria-label="Previous featured event" id="fprev">‹</button><button aria-label="Next featured event" id="fnext">›</button></div>
+    </div>
+    <div class="dots" id="dots">${featured.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    <div class="cats" role="group" aria-label="Category">${['All', 'Equip', 'Conference', 'Gathering'].map((k) => `<button class="cat" data-kind="${k}" aria-pressed="${filter.kind === k}"><i style="background:${KCOL[k] || '#1E1F21'}">${ic(KIC[k])}</i><span><b>${KLAB[k]}</b><span>${counts[k] || 0} event${counts[k] === 1 ? '' : 's'}</span></span></button>`).join('')}</div>
+  </section>
+  <section class="wrap browse" id="browse">
+    <aside class="card filters" aria-label="Filters">
+      <div><h3>Country</h3>${countries.map((c) => `<label class="r"><input type="radio" name="fco" value="${esc(c)}" ${browse.country === c ? 'checked' : ''}>${c === 'All' ? 'All countries' : esc(c)}<span class="n">${c === 'All' ? evs.length : evs.filter((e) => country(e) === c).length}</span></label>`).join('')}</div>
+      <div><h3><label for="fmo" style="all:unset">When</label></h3><select id="fmo"><option value="All">Any month</option>${MON.map((m, i) => `<option value="${i}" ${String(browse.month) === String(i) ? 'selected' : ''}>${m} 2027</option>`).join('')}</select></div>
+      <div><h3><label for="fso" style="all:unset">Sort by</label></h3><select id="fso"><option value="date">Date: soonest first</option><option value="price">Price: lowest first</option><option value="fast">Selling fast</option></select></div>
+    </aside>
+    <div>
+      <div class="rhead"><h2 id="rc"></h2><div class="active" id="act"></div></div>
+      <div class="grid" id="evgrid"></div>
+      <p class="muted small" style="margin-top:16px">Dates and places from the Four12 2027 calendar. Prices and seat numbers are sample data for this demo.</p>
+    </div>
+  </section>
+  <section class="wrap duo">
+    <a href="#tickets" style="background:var(--red)"><div><h3>Already booked?</h3><p>Every member books and pays for their own tickets. Find yours here.</p></div><span class="btn light">My tickets</span></a>
+    <a href="#console" style="background:#1E566F"><div><h3>Running a Four12 event?</h3><p>Create events, sell tickets and scan people in.</p></div><span class="btn light" style="color:#1E566F">Organiser console</span></a>
+  </section>`;
+  $('#fso').value = browse.sort;
+  const drawGrid = () => {
+    const q = filter.q.trim().toLowerCase();
+    let list = evs.filter((e) => (filter.kind === 'All' || e.kind === filter.kind) && (browse.country === 'All' || country(e) === browse.country) && (browse.month === 'All' || pd(e.start).getMonth() === +browse.month) && (!q || (e.name + ' ' + e.place).toLowerCase().includes(q)));
+    if (browse.sort === 'price') list = list.slice().sort((a, b) => fromPrice(a) - fromPrice(b));
+    if (browse.sort === 'fast') list = list.slice().sort((a, b) => soldFor(b) / b.cap - soldFor(a) / a.cap);
+    $('#rc').textContent = `${list.length} event${list.length === 1 ? '' : 's'}`;
+    const act = [];
+    if (filter.q) act.push(['q', `“${filter.q}”`]); if (filter.kind !== 'All') act.push(['kind', KLAB[filter.kind]]); if (browse.country !== 'All') act.push(['country', browse.country]); if (browse.month !== 'All') act.push(['month', MON[+browse.month] + ' 2027']);
+    $('#act').innerHTML = act.map(([k, l]) => `<button data-clear="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} ×</button>`).join('') + (act.length > 1 ? '<button data-clear="all">Clear all</button>' : '');
+    app.querySelectorAll('[data-clear]').forEach((b) => (b.onclick = () => { const k = b.dataset.clear; if (k === 'q' || k === 'all') { filter.q = ''; const hq = $('#hq'); if (hq) hq.value = ''; } if (k === 'kind' || k === 'all') filter.kind = 'All'; if (k === 'country' || k === 'all') browse.country = 'All'; if (k === 'month' || k === 'all') browse.month = 'All'; home(); }));
+    $('#evgrid').innerHTML = list.length ? list.map((e) => {
+      const left = Math.max(0, e.cap - soldFor(e)); const a = pd(e.start);
+      return `<a class="ev" href="#event-${esc(e.id)}">
+        <div class="cover">${posterHTML(e, false)}<span class="dbadge"><small>${MON[a.getMonth()].toUpperCase()}</small><b>${a.getDate()}</b></span></div>
+        <div class="body">
+          <div class="tagrow"><span class="tag ${KCLS[e.kind] || 'k1'}">${esc(e.kind)}</span>${left < 150 && left > 0 ? `<span class="tag hot">${left} left</span>` : e.status === 'Opens soon' || e.status === 'Leaders only' ? `<span class="tag grey-t">${esc(e.status)}</span>` : ''}</div>
+          <h3>${esc(e.name)}</h3>
+          <div class="meta">${ICON.cal}${esc(range(e))} ${a.getFullYear()}</div>
+          <div class="meta">${ICON.pin}${esc(e.place)}</div>
+          <div class="foot"><span><small>From</small><strong>${esc(money(e.cur, fromPrice(e)))}</strong></span><span class="go">Tickets</span></div>
+        </div></a>`;
+    }).join('') : `<div class="card empty" style="grid-column:1/-1"><h3>No events match these filters</h3><p class="muted">Try another country or month.</p><button class="btn dark" data-clear="all" id="clr">Clear all filters</button></div>`;
+    const c = $('#clr'); if (c) c.onclick = () => { filter = { q: '', kind: 'All' }; browse = { country: 'All', month: 'All', sort: browse.sort }; const hq = $('#hq'); if (hq) hq.value = ''; home(); };
+  };
+  drawGrid();
+  app.querySelectorAll('[name=fco]').forEach((r) => (r.onchange = () => { browse.country = r.value; drawGrid(); }));
+  $('#fmo').onchange = (ev) => { browse.month = ev.target.value; drawGrid(); };
+  $('#fso').onchange = (ev) => { browse.sort = ev.target.value; drawGrid(); };
+  app.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { filter.kind = b.dataset.kind; app.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-pressed', x === b)); drawGrid(); }));
+  const fc = $('#fc'); const dots = [...$('#dots').children];
+  const go = (d) => { const i = Math.round(fc.scrollLeft / fc.clientWidth); const n = Math.max(0, Math.min(dots.length - 1, i + d)); fc.scrollTo({ left: n * fc.clientWidth, behavior: 'smooth' }); };
+  $('#fprev').onclick = () => go(-1); $('#fnext').onclick = () => go(1);
+  fc.onkeydown = (ev) => { if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); } if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); } };
+  fc.onscroll = () => { const i = Math.round(fc.scrollLeft / fc.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); };
+  const tick = () => { const ms = Math.max(0, new Date(2027, 7, 11, 8) - new Date()); const el = $('#cdt'); if (el) el.textContent = `Starts in ${Math.floor(ms / 864e5)} days`; };
+  tick(); timers.push(setInterval(tick, 60000));
+}
+
+const PROG = [
+  ['Wed', [['08:00', 'Registration and check-in', 'Main foyer'], ['09:30', 'Opening session', 'Worship and welcome'], ['13:30', 'Ministry tracks', 'Leaders · Youth · Worship · Kids'], ['18:30', 'Evening celebration', 'Main hall']]],
+  ['Thu', [['09:00', 'Morning teaching', 'Apostolic team'], ['11:00', 'Ministry tracks', 'Choose your track'], ['14:00', 'Workshops', 'Breakout rooms'], ['18:30', 'Evening celebration', 'Main hall']]],
+  ['Fri', [['09:00', 'Morning teaching', 'Apostolic team'], ['11:00', 'Prayer and ministry', 'Main hall'], ['14:00', 'Church family afternoon', 'Grounds'], ['18:30', 'Evening celebration', 'Main hall']]],
+  ['Sat', [['09:00', 'Final teaching', 'Apostolic team'], ['11:00', 'Commissioning', 'Sent to advance the church'], ['13:00', 'Lunch and farewell', 'Courtyard'], ['14:30', 'Close', 'Safe travels']]],
+];
+
+function eventPage(id) {
+  const e = findEvent(id);
+  if (!e) return notFound();
+  if (!cart || cart.eventId !== id) cart = { eventId: id, qty: Object.fromEntries(e.tiers.map((t) => [t.id, 0])), lunch: false, sponsor: 0, promo: '' };
+  const days = Math.min(4, Math.round((pd(e.end) - pd(e.start)) / 864e5) + 1);
+  app.innerHTML = `
+  <section class="ehero"><div class="wrap ehg">
+    <div class="ep">${posterHTML(e, false)}</div>
+    <div>
+      <div class="crumbs"><a href="#home">All events</a> / ${esc(KLAB[e.kind] || e.kind)} / ${esc(country(e))}</div>
+      <h1>${esc(e.name)} ${pd(e.start).getFullYear()}</h1>
+      <div class="pills"><span>${esc(range(e))} ${pd(e.start).getFullYear()}</span><span>${esc(e.place)}</span><span class="hot">${esc(e.status)}</span></div>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px"><a class="btn light" href="#event-${esc(e.id)}" id="jump">Get tickets · from ${esc(money(e.cur, fromPrice(e)))}</a><span style="font-size:14px;opacity:.9">No booking fee · sold by F12 Tickets for Four12 Global NPC</span></div>
+    </div>
+  </div></section>
+  <div class="wrap elay">
+    <div>
+      <section class="card"><h2>About this ${esc(e.kind.toLowerCase())}</h2><p class="muted" style="margin:0">A gathering of Four12 partnering churches, and those looking in, to be equipped, aligned and envisioned to build the church the way God intended. Expect apostolic teaching, ministry tracks, worship and time with the wider church family. Kids' church and a youth track run alongside the main sessions.</p></section>
+      <section class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h2 style="margin:0">Programme</h2>
+        <div class="tabs" role="tablist" aria-label="Programme day">${PROG.slice(0, days).map((d, i) => `<button role="tab" aria-selected="${i === day}" data-day="${i}">${d[0]} ${pd(e.start).getDate() + i}</button>`).join('')}</div></div>
+        <div id="sess"></div></section>
+      <div class="facts">
+        <div class="card"><small>VENUE</small><b>Venue TBC</b><div class="muted small">${esc(e.place)} · directions sent with your ticket</div></div>
+        <div class="card"><small>FAMILIES</small><b>Kids' church 0–12 · free</b><div class="muted small">Safe check-in with parent tags</div></div>
+        <div class="card"><small>CHANGES</small><b>Transfer any time</b><div class="muted small">Refunds up to 14 days before</div></div>
+      </div>
+    </div>
+    <aside class="card panel" aria-label="Choose tickets">
+      <h2 style="font-size:22px">Choose tickets</h2>
+      <div id="tiers"></div>
+      <button class="opt" id="lunch" aria-pressed="${cart.lunch}"><span><b>Add lunch for every day</b><span>${esc(money(e.cur, lunchPrice(e)))} per paid ticket</span></span><strong>${cart.lunch ? 'Added' : 'Add'}</strong></button>
+      <button class="opt" id="sponsor" aria-pressed="${cart.sponsor > 0}"><span><b>Sponsor a seat</b><span>Give a ticket to someone in need · ${esc(money(e.cur, e.tiers[0].price))}</span></span><strong>${cart.sponsor ? 'Added' : 'Add'}</strong></button>
+      <form class="promo" id="promo"><label class="sr" for="pc">Promo or leader code</label><input id="pc" placeholder="Promo or leader code" value="${esc(cart.promo)}"><button class="btn dark" style="padding:0 16px">Apply</button></form>
+      <div id="pmsg" class="small" aria-live="polite"></div>
+      <div class="total"><div><div class="small muted" id="cnt"></div><b id="tot"></b></div></div>
+      <button class="btn" style="width:100%" id="go">Continue to checkout</button>
+      <div class="err" id="goerr" aria-live="polite"></div>
+      <p class="small muted" style="text-align:center;margin:12px 0 0">Each member books and pays here. You can book for your family in one order.</p>
+    </aside>
+  </div>`;
+  $('#jump').onclick = (ev) => { ev.preventDefault(); document.querySelector('aside.panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const drawSess = () => { $('#sess').innerHTML = PROG[day][1].map(([t, n, d]) => `<div class="sess"><b>${t}</b><div><div style="font-weight:600">${n}</div><div class="muted small">${d}</div></div></div>`).join(''); };
+  const drawTiers = () => {
+    $('#tiers').innerHTML = e.tiers.map((t) => {
+      const left = Math.max(0, t.cap - Math.round((soldFor(e) / e.cap) * t.cap));
+      const q = cart.qty[t.id] || 0;
+      return `<div class="tier"><div><div class="nm">${esc(t.name)}</div><div class="nt">${esc(t.note)} · <b style="color:var(--ink)">${esc(money(e.cur, t.price))}</b></div></div>
+        <div class="step"><button aria-label="Remove one ${esc(t.name)}" data-dec="${t.id}" ${q ? '' : 'disabled'}>−</button><output aria-live="polite">${q}</output><button class="add" aria-label="Add one ${esc(t.name)}" data-inc="${t.id}" ${q >= 10 ? 'disabled' : ''}>+</button></div>
+        <div class="left">${left < 60 ? `<span style="color:var(--red-ink);font-weight:700">Only ${left} left</span>` : `${left} left`}<span class="bar"><i style="width:${Math.min(100, 100 - (left / t.cap) * 100)}%"></i></span></div></div>`;
+    }).join('');
+    const p = price(e);
+    $('#cnt').textContent = `${p.count} ticket${p.count === 1 ? '' : 's'} · no booking fee`;
+    $('#tot').textContent = p.total ? money(e.cur, p.total) : (p.count ? 'Free' : money(e.cur, 0).replace('Free', (CUR[e.cur] || '') + ' 0'));
+    $('#tiers').querySelectorAll('[data-inc]').forEach((b) => (b.onclick = () => { cart.qty[b.dataset.inc]++; $('#goerr').textContent = ''; drawTiers(); }));
+    $('#tiers').querySelectorAll('[data-dec]').forEach((b) => (b.onclick = () => { cart.qty[b.dataset.dec]--; drawTiers(); }));
+  };
+  drawSess(); drawTiers();
+  app.querySelectorAll('[data-day]').forEach((b) => (b.onclick = () => { day = +b.dataset.day; app.querySelectorAll('[data-day]').forEach((x) => x.setAttribute('aria-selected', x === b)); drawSess(); }));
+  $('#lunch').onclick = (ev) => { cart.lunch = !cart.lunch; ev.currentTarget.setAttribute('aria-pressed', cart.lunch); ev.currentTarget.querySelector('strong').textContent = cart.lunch ? 'Added' : 'Add'; drawTiers(); };
+  $('#sponsor').onclick = (ev) => { cart.sponsor = cart.sponsor ? 0 : 1; ev.currentTarget.setAttribute('aria-pressed', !!cart.sponsor); ev.currentTarget.querySelector('strong').textContent = cart.sponsor ? 'Added' : 'Add'; drawTiers(); };
+  $('#promo').onsubmit = (ev) => { ev.preventDefault(); const c = $('#pc').value.trim().toUpperCase(); const m = $('#pmsg');
+    if (c === 'LEADER10') { cart.promo = c; m.style.color = 'var(--green)'; m.textContent = 'Leader code applied: 10% off tickets.'; }
+    else { cart.promo = ''; m.style.color = 'var(--red-ink)'; m.textContent = c ? 'That code isn’t valid. Try LEADER10 in this demo.' : 'Enter a code first.'; }
+    drawTiers(); };
+  $('#go').onclick = () => { if (!price(e).count && !cart.sponsor) { $('#goerr').textContent = 'Choose at least one ticket to continue.'; return; } holdEnd = Date.now() + 10 * 60 * 1000; location.hash = 'checkout'; };
+}
+const lunchPrice = (e) => ({ ZAR: 220, NAD: 220, EUR: 18, GBP: 16, AUD: 25, CAD: 22, USD: 18 }[e.cur] || 20);
+function price(e) {
+  let count = 0, tix = 0;
+  e.tiers.forEach((t) => { const q = cart.qty[t.id] || 0; count += q; tix += q * t.price; });
+  const paid = e.tiers.filter((t) => t.price > 0).reduce((s, t) => s + (cart.qty[t.id] || 0), 0);
+  const disc = cart.promo ? Math.round(tix * 0.1) : 0;
+  const lunch = cart.lunch ? paid * lunchPrice(e) : 0;
+  const spons = cart.sponsor ? e.tiers[0].price : 0;
+  return { count, tix, disc, lunch, spons, paid, total: tix - disc + lunch + spons };
+}
+
+const CHURCHES = ['Midrand', 'Pretoria East', 'Soweto', 'Centurion', 'Johannesburg South', 'Randburg', 'Cape Town', 'Gqeberha', 'East London', 'Durban', 'Bloemfontein', 'Windhoek', 'Another church'];
+let form = null;
+function checkout() {
+  if (!cart) { location.hash = 'home'; return; }
+  const e = findEvent(cart.eventId); const p = price(e);
+  const list = []; e.tiers.forEach((t) => { for (let i = 0; i < (cart.qty[t.id] || 0); i++) list.push(t); });
+  if (!form || form.eventId !== e.id || form.names.length !== list.length) form = { eventId: e.id, names: list.map((_, i) => (form && form.names[i]) || ''), email: form?.email || '', wa: form?.wa || '', church: form?.church || '', method: form?.method || 'card', consent: form?.consent || false };
+  const lines = e.tiers.filter((t) => cart.qty[t.id]).map((t) => [`${cart.qty[t.id]} × ${t.name}`, money(e.cur, cart.qty[t.id] * t.price)]);
+  if (p.disc) lines.push(['Leader code (10%)', '− ' + money(e.cur, p.disc)]);
+  if (p.lunch) lines.push([`Lunch × ${p.paid}`, money(e.cur, p.lunch)]);
+  if (p.spons) lines.push(['Sponsored seat', money(e.cur, p.spons)]);
+  const methods = [['card', 'Card', 'Visa, Mastercard, Apple Pay, Google Pay'], ['eft', 'Instant EFT', 'Pay from your banking app'], ['qr', 'SnapScan / Zapper', 'Scan a QR code to pay']];
+  app.innerHTML = `<div class="wrap">
+    <div class="steps-line"><a href="#event-${esc(e.id)}">1 Tickets</a><span>—</span><b>2 Details and payment</b><span>—</span><span>3 Your tickets</span></div>
+    <h1 style="font-size:clamp(34px,5vw,48px);font-weight:700;margin-bottom:24px">Checkout</h1>
+    <div class="co">
+      <form id="cof" novalidate>
+        <section class="card"><h2>Who's coming?</h2>
+          ${list.length ? `<div class="f2">${list.map((t, i) => `<div class="att"><small>${esc(t.name.toUpperCase())} · ${i + 1}</small><label for="n${i}">${t.price ? 'Full name' : "Child's name and age"}</label><input id="n${i}" data-name="${i}" value="${esc(form.names[i])}" placeholder="${t.price ? 'You can add this later' : 'e.g. Lisa, 6'}" autocomplete="${i === 0 ? 'name' : 'off'}"></div>`).join('')}</div>` : '<p class="muted" style="margin:0">You are sponsoring a seat only. Your local church will assign it to someone who needs it.</p>'}
+        </section>
+        <section class="card"><h2>Your details</h2><div class="f2">
+          <div><label for="em">Email (tickets are sent here)</label><input id="em" type="email" autocomplete="email" value="${esc(form.email)}" placeholder="you@email.com"><div class="err" id="em-e"></div></div>
+          <div><label for="wa">WhatsApp number</label><input id="wa" type="tel" autocomplete="tel" inputmode="tel" value="${esc(form.wa)}" placeholder="+27 82 000 0000"><div class="err" id="wa-e"></div></div>
+          <div><label for="ch">Home church</label><select id="ch"><option value="">Select your church</option>${CHURCHES.map((c) => `<option ${form.church === c ? 'selected' : ''}>${c}</option>`).join('')}</select><div class="err" id="ch-e"></div></div>
+        </div></section>
+        <section class="card"><h2>Payment</h2>
+          <fieldset style="border:0;padding:0;margin:0"><legend class="sr">Payment method</legend><div class="pay">${methods.map(([v, n, d]) => `<label><input type="radio" name="pm" value="${v}" ${form.method === v ? 'checked' : ''}><span><b>${n}</b><span>${d}</span></span></label>`).join('')}</div></fieldset>
+          <label class="consent"><input type="checkbox" id="cs" ${form.consent ? 'checked' : ''}><span>I agree to the refund policy and to Four12 processing attendee and children's details under POPIA for this event.</span></label>
+          <div class="err" id="cs-e"></div>
+        </section>
+      </form>
+      <aside class="sum" aria-label="Order summary">
+        <span class="hold" id="hold">Seats held for 10:00</span>
+        <div class="small" style="color:#F6C4BF;font-weight:700">ORDER SUMMARY</div>
+        <h2 style="font-size:22px;margin:6px 0 4px">${esc(e.name)}</h2>
+        <div style="color:rgba(255,255,255,.8);font-size:14px">${esc(range(e))} ${pd(e.start).getFullYear()} · ${esc(e.place)}</div><hr>
+        ${lines.map(([a, b]) => `<div class="ln"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}
+        <div class="ln" style="color:#8FD3A5"><span>Booking fee</span><span>${esc(CUR[e.cur])} 0</span></div><hr>
+        <div class="tt"><span>Total</span><b>${esc(p.total ? money(e.cur, p.total) : 'Free')}</b></div>
+        <button class="btn" form="cof" style="width:100%;margin-top:16px" id="pay">Pay ${esc(p.total ? money(e.cur, p.total) : '')}</button>
+        <p style="font-size:12px;color:rgba(255,255,255,.8);text-align:center;margin:12px 0 0">Demo: no money is taken. Live payments would go through Paystack, straight to Four12 Global NPC.</p>
+      </aside>
+    </div></div>`;
+  const payBtn = $('#pay');
+  const setLabel = () => { payBtn.textContent = p.total ? `Pay ${money(e.cur, p.total)}` : 'Get free tickets'; };
+  setLabel();
+  app.querySelectorAll('[data-name]').forEach((i) => (i.oninput = () => (form.names[+i.dataset.name] = i.value)));
+  $('#em').oninput = (ev) => (form.email = ev.target.value);
+  $('#wa').oninput = (ev) => (form.wa = ev.target.value);
+  $('#ch').onchange = (ev) => (form.church = ev.target.value);
+  $('#cs').onchange = (ev) => (form.consent = ev.target.checked);
+  app.querySelectorAll('[name=pm]').forEach((r) => (r.onchange = () => { form.method = r.value; setLabel(); }));
+  const tick = () => { const ms = Math.max(0, holdEnd - Date.now()); const el = $('#hold'); if (el) el.textContent = ms ? `Seats held for ${Math.floor(ms / 6e4)}:${String(Math.floor(ms / 1e3) % 60).padStart(2, '0')}` : 'Hold expired: seats still available'; };
+  tick(); timers.push(setInterval(tick, 1000));
+  $('#cof').onsubmit = (ev) => {
+    ev.preventDefault();
+    const errs = {
+      em: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) ? '' : 'Enter a valid email address, like name@example.com.',
+      wa: form.wa.replace(/\D/g, '').length >= 9 ? '' : 'Enter a WhatsApp number with at least 9 digits.',
+      ch: form.church ? '' : 'Choose your home church.',
+      cs: form.consent ? '' : 'Please agree to continue.',
+    };
+    let first = null;
+    Object.entries(errs).forEach(([k, m]) => { $('#' + k + '-e').textContent = m; const inp = $('#' + k); if (inp) inp.setAttribute('aria-invalid', !!m); if (m && !first) first = inp; });
+    if (first) { first.focus(); return; }
+    const finish = (status, payRef) => {
+      const id = newId();
+      const tickets = list.map((t, i) => ({ code: `${id}-${i + 1}`, tier: t.name, price: t.price, name: form.names[i].trim(), kid: !t.price, checked: false }));
+      const em = form.email.trim();
+      const order = { id, eventId: e.id, created: Date.now(), tickets, total: p.total, cur: e.cur, method: form.method, church: form.church, email: em.replace(/^(.).*(@.*)$/, '$1***$2'), status, payRef: payRef || '', sponsor: !!p.spons };
+      addOrder(order);
+      cart = null; form = null; viewTicket = { order: order.id, idx: 0, fresh: true };
+      location.hash = 'tickets';
+    };
+    if (!p.total) { payBtn.disabled = true; payBtn.textContent = 'Reserving…'; setTimeout(() => finish('Paid'), 900); return; }
+    openPay(form.method, money(e.cur, p.total), (ref) => finish('Paid', ref));
+  };
+}
+
+function openPay(method, amt, done) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'pt');
+  const back = document.activeElement;
+  const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(wrap);
+  const frame = (inner) => {
+    wrap.innerHTML = `<div class="sheet"><div class="ph2"><div><small>F12 PAY · TEST MODE</small><b id="pt">${esc(amt)}</b></div><button class="x" aria-label="Cancel payment">×</button></div><div class="pb">${inner}</div><p class="tm">Test mode: no real money moves and no card details are collected. The live site would take payments through Paystack.</p></div>`;
+    wrap.querySelector('.x').onclick = close;
+    const f = wrap.querySelector('.pb button, .pb input'); if (f) f.focus();
+  };
+  const wait = (msg, next, ms = 1400) => { frame(`<div class="spin" aria-hidden="true"></div><p class="ctr" role="status">${esc(msg)}</p>`); setTimeout(next, ms); };
+  const ok = () => { const r = 'PSK-TEST-' + Math.random().toString(36).slice(2, 8).toUpperCase(); frame(`<div class="okc">${ICON.check}</div><h3 class="ctr">Payment approved</h3><p class="ctr muted">Reference ${r}</p>`); setTimeout(() => { wrap.remove(); document.removeEventListener('keydown', onKey); done(r); }, 1200); };
+  const fail = (msg) => { frame(`<h3 style="color:var(--red-ink)">Payment not completed</h3><p class="muted" style="margin:0">${esc(msg)}</p><button class="btn" id="again">Try again</button><button class="btn ghost" id="cx">Cancel</button>`); $('#again', wrap).onclick = start; $('#cx', wrap).onclick = close; };
+  const otp = () => {
+    frame(`<h3>Enter your one-time PIN</h3><p class="muted small" style="margin:0">Your bank sent a PIN to your phone. In test mode it is 123456.</p><form id="otpf" novalidate><label for="op">One-time PIN</label><input id="op" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="op-e"></div><button class="btn" style="width:100%;margin-top:12px">Confirm payment</button></form>`);
+    $('#otpf', wrap).onsubmit = (ev) => { ev.preventDefault(); const v = $('#op', wrap).value.trim(); if (v === '123456') wait('Confirming with your bank…', ok); else { $('#op-e', wrap).textContent = 'That PIN is wrong. In test mode use 123456.'; $('#op', wrap).setAttribute('aria-invalid', 'true'); } };
+  };
+  const start = () => {
+    if (method === 'card') {
+      frame(`<h3>Choose a test card</h3><p class="muted small" style="margin:0">Each card shows a different result.</p>
+        <button class="popt" data-c="ok"><b>Visa •••• 4081</b><span>Approved straight away</span></button>
+        <button class="popt" data-c="otp"><b>Mastercard •••• 5555</b><span>Asks for a one-time PIN (use 123456)</span></button>
+        <button class="popt" data-c="no"><b>Visa •••• 0002</b><span>Declined by the bank</span></button>`);
+      wrap.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => wait('Contacting your bank…', b.dataset.c === 'ok' ? ok : b.dataset.c === 'otp' ? otp : () => fail('Your bank declined this card. No money was taken. Try another card.'))));
+    } else if (method === 'eft') {
+      const banks = ['Capitec', 'FNB', 'Standard Bank', 'Absa', 'Nedbank', 'TymeBank'];
+      frame(`<h3>Choose your bank</h3><p class="muted small" style="margin:0">You approve the payment in your banking app.</p>${banks.map((b) => `<button class="popt" data-b="${b}"><b>${b}</b><span>Instant EFT</span></button>`).join('')}`);
+      wrap.querySelectorAll('[data-b]').forEach((b) => (b.onclick = () => {
+        frame(`<h3>Approve in your ${esc(b.dataset.b)} app</h3><p class="muted" style="margin:0">We sent a payment request for ${esc(amt)} to your banking app.</p><div class="row2"><button class="btn" id="ap">Approve payment</button><button class="btn ghost" id="dc">Decline</button></div>`);
+        $('#ap', wrap).onclick = () => wait('Waiting for your bank…', ok); $('#dc', wrap).onclick = () => fail('You declined the payment in your banking app.');
+      }));
+    } else {
+      frame(`<h3>Scan to pay</h3><div class="pq" id="pq" role="img" aria-label="Payment QR code"></div><p class="muted small ctr">Open SnapScan or Zapper and scan this code, then tap the button.</p><button class="btn" id="paid" style="width:100%">I've paid</button>`);
+      try { new QRCode($('#pq', wrap), { text: 'F12PAY-TEST-' + amt.replace(/\s/g, ''), width: 180, height: 180 }); } catch (err) { $('#pq', wrap).textContent = 'F12PAY-TEST'; }
+      $('#paid', wrap).onclick = () => wait('Checking for your payment…', ok, 1800);
+    }
+  };
+  start();
+}
+/* ---------- refunds ---------- */
+const REFUND_DAYS = 14;
+const tPrice = (o, t) => { if (typeof t.price === 'number') return t.price; const e = findEvent(o.eventId); const tier = e && e.tiers.find((x) => x.name === t.tier); return tier ? tier.price : 0; };
+const refundAmount = (o, codes) => { const all = o.tickets.reduce((s, t) => s + tPrice(o, t), 0); const sel = o.tickets.filter((t) => codes.includes(t.code)).reduce((s, t) => s + tPrice(o, t), 0); return all ? Math.round((sel / all) * o.total) : 0; };
+const daysTo = (o) => { const e = findEvent(o.eventId); return e ? (pd(e.start) - new Date()) / 864e5 : -1; };
+const canRefund = (o) => daysTo(o) >= REFUND_DAYS && !(o.refund && o.refund.status === 'requested') && o.status !== 'Cancelled' && o.tickets.some((t) => !t.refunded && !t.checked);
+const methodLabel = (m) => ({ card: 'your card', eft: 'your bank account', qr: 'your SnapScan / Zapper account', office: 'the bank account you give your church office' }[m] || 'your original payment method');
+function openSheet(title, sub) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'st');
+  const back = document.activeElement;
+  const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); if (back && back.focus) back.focus(); };
+  document.addEventListener('keydown', onKey);
+  wrap.innerHTML = `<div class="sheet"><div class="ph2"><div><small>${esc(sub)}</small><b id="st" style="font-size:22px">${esc(title)}</b></div><button class="x" aria-label="Close">×</button></div><div class="pb" id="sb"></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('.x').onclick = close;
+  return { wrap, close, body: wrap.querySelector('#sb') };
+}
+function requestRefund(o) {
+  const cand = o.tickets.filter((t) => !t.refunded && !t.checked);
+  const unpaid = o.status !== 'Paid' && o.status !== 'Partly refunded';
+  const sh = openSheet(unpaid ? 'Cancel tickets' : 'Request a refund', 'ORDER ' + o.id);
+  sh.body.innerHTML = `<p class="muted small" style="margin:0">${unpaid ? 'This booking is not paid yet, so the tickets you choose are cancelled straight away. Nothing is owed.' : `Refunds are open until ${REFUND_DAYS} days before the event. Once approved, the money goes back to ${esc(methodLabel(o.method))} within 5–7 working days.`}</p>
+    <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><legend class="small" style="font-weight:700;margin-bottom:6px">Which tickets?</legend>
+    ${cand.map((t) => `<label class="popt" style="flex-direction:row;align-items:center;gap:12px;margin:0;font-weight:500"><input type="checkbox" value="${esc(t.code)}" checked style="width:20px;min-height:20px;height:20px;accent-color:var(--red);flex:none"><span style="flex:1"><b style="display:block">${esc(t.name || 'Name to be added')}</b><span>${esc(t.tier)} · ${esc(t.code)}</span></span><b>${esc(tPrice(o, t) ? money(o.cur, tPrice(o, t)) : 'Free')}</b></label>`).join('')}</fieldset>
+    <div><label for="rr">Reason</label><select id="rr"><option>I can no longer attend</option><option>I booked the wrong tickets</option><option>Clash with another commitment</option><option>Illness or family reasons</option><option>Other</option></select></div>
+    <div class="err" id="rf-e"></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px"><span class="muted">${unpaid ? 'Amount owed after cancelling' : 'Refund amount'}</span><b id="ramt" style="font-size:26px"></b></div>
+    <button class="btn" id="rgo">${unpaid ? 'Cancel these tickets' : 'Request refund'}</button>`;
+  const sel = () => [...sh.body.querySelectorAll('input[type=checkbox]:checked')].map((x) => x.value);
+  const upd = () => { const a = refundAmount(o, sel()); $('#ramt', sh.body).textContent = unpaid ? money(o.cur, Math.max(0, o.total - a)).replace('Free', (CUR[o.cur] || '') + ' 0') : (a ? money(o.cur, a) : (CUR[o.cur] || '') + ' 0'); };
+  sh.body.querySelectorAll('input[type=checkbox]').forEach((c) => (c.onchange = upd)); upd();
+  const first = sh.body.querySelector('input'); if (first) first.focus();
+  $('#rgo', sh.body).onclick = () => {
+    const codes = sel(); if (!codes.length) { $('#rf-e', sh.body).textContent = 'Choose at least one ticket.'; return; }
+    const amount = refundAmount(o, codes); const reason = $('#rr', sh.body).value;
+    if (unpaid) {
+      o.tickets.forEach((t) => { if (codes.includes(t.code)) t.refunded = true; });
+      o.total = Math.max(0, o.total - amount);
+      o.status = o.tickets.every((t) => t.refunded) ? 'Cancelled' : o.status;
+      o.history = [...(o.history || []), { at: Date.now(), what: `Cancelled ${codes.length} unpaid ticket(s)` }];
+      persistOrder(o); sh.close(); toast('Tickets cancelled. Nothing is owed for them.');
+    } else {
+      o.refund = { status: 'requested', codes, amount, reason, at: Date.now() };
+      persistOrder(o); sh.close(); toast('Refund requested. You will get a WhatsApp when it is approved.');
+    }
+    updCount(); tickets();
+  };
+}
+function approveRefund(o) {
+  const r = o.refund; if (!r) return;
+  o.tickets.forEach((t) => { if (r.codes.includes(t.code)) t.refunded = true; });
+  r.status = 'approved'; r.done = Date.now(); r.ref = 'RF-TEST-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  o.refunded = (o.refunded || 0) + r.amount;
+  o.status = o.tickets.every((t) => t.refunded) ? 'Refunded' : 'Partly refunded';
+  o.history = [...(o.history || []), { at: Date.now(), what: `Refunded ${money(o.cur, r.amount)} (${r.ref})` }];
+  persistOrder(o);
+}
+const refundNote = (o) => {
+  const r = o.refund; if (!r) return '';
+  const n = r.codes.length;
+  if (r.status === 'requested') return `<div class="note warn-t">Refund requested for ${n} ticket${n === 1 ? '' : 's'} · ${esc(money(o.cur, r.amount))}. Waiting for the organiser, usually within 2 working days.</div>`;
+  if (r.status === 'approved') return `<div class="note ok-t">Refunded ${esc(money(o.cur, r.amount))} to ${esc(methodLabel(o.method))} · reference ${esc(r.ref)}. Allow 5–7 working days.</div>`;
+  return `<div class="note red-t">Refund declined: ${esc(r.note || 'see the event refund policy')}. Contact the organiser if you have questions.</div>`;
+};
+const findForm = `<form id="ff" class="card" style="padding:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:20px"><div style="flex:1 1 240px"><label for="fo">Find a booking made on another device</label><input id="fo" placeholder="Order number, e.g. F12-AB12C3" autocapitalize="characters"></div><button class="btn dark">Find booking</button><div class="err" id="fo-e" style="flex-basis:100%"></div></form>`;
+function bindFind() { const f = $('#ff'); if (!f) return; f.onsubmit = (ev) => { ev.preventDefault(); const v = $('#fo').value.trim().toUpperCase(); const o = store.orders.find((x) => x.id === v); if (!o) { $('#fo-e').textContent = live ? 'No booking with that number. Check it and try again.' : 'Not found on this device. Bookings sync between devices only in the live demo.'; return; } if (!mine.includes(o.id)) { mine.unshift(o.id); saveMine(); } viewTicket = { order: o.id, idx: 0 }; updCount(); tickets(); }; }
+function tickets() {
+  const orders = myOrders();
+  if (!orders.length) {
+    app.innerHTML = `<div class="wrap"><div class="card empty" style="margin-top:40px"><h1 style="font-size:36px;margin-bottom:10px">No tickets yet</h1><p class="muted">When you book an event, your QR tickets appear here. No account needed.</p><a class="btn" href="#home">Browse events</a></div>${findForm}</div>`;
+    bindFind();
+    return;
+  }
+  const o = orders.find((x) => x.id === viewTicket.order) || orders[0];
+  const e = findEvent(o.eventId) || { name: 'Event', place: '', start: '2027-01-01', end: '2027-01-01', cur: o.cur };
+  const idx = Math.min(viewTicket.idx, Math.max(0, o.tickets.length - 1));
+  const t = o.tickets[idx];
+  if (viewTicket.fresh) { freshId = o.id; viewTicket.fresh = false; } const fresh = freshId === o.id;
+  app.innerHTML = `
+  ${fresh ? `<section class="done"><div class="wrap"><div class="ok">${ICON.check}</div><div style="flex:1"><h1>${o.status === 'Paid' ? 'You’re booked!' : 'Seats reserved!'}</h1><div style="color:rgba(255,255,255,.85)">Order ${esc(o.id)} · tickets sent to ${esc(o.email)} and WhatsApp${o.status !== 'Paid' ? ' · pay at your church office within 48 hours, reference ' + esc(o.id) : ''}</div></div><a class="btn ghost" href="#home" style="color:#fff">Browse more events</a></div></section>` : `<div class="wrap"><h1 style="font-size:clamp(34px,5vw,48px);font-weight:700;margin-top:32px">My tickets</h1></div>`}
+  <div class="wrap tk">
+    ${t ? `<div class="pass" aria-label="Ticket">
+      <div class="ph"><div class="row"><span>${esc(t.tier.toUpperCase())}</span><span>ADMIT ONE</span></div><h2>${esc(e.name)}</h2><div style="font-size:14px">${esc(range(e))} ${pd(e.start).getFullYear()} · ${esc(e.place)}</div></div>
+      <div class="qr"><div id="qrc" role="img" aria-label="QR code for ticket ${esc(t.code)}"></div></div>
+      <div class="perf"></div>
+      <div class="info"><div><small>Name</small><b>${esc(t.name || 'Name to be added')}</b></div><div><small>Ticket</small><b>${esc(t.code)}</b></div>
+        <div><small>Status</small><b style="color:${t.refunded ? 'var(--red-ink)' : t.checked ? 'var(--mute)' : (o.status === 'Paid' || o.status === 'Partly refunded') ? 'var(--green)' : 'var(--amber)'}">${t.refunded ? (o.status === 'Cancelled' || !o.refunded ? 'Cancelled · not valid' : 'Refunded · not valid') : t.checked ? 'Checked in' : (o.status === 'Paid' || o.status === 'Partly refunded') ? 'Paid · valid' : 'Pay at office'}</b></div><div><small>Doors</small><b>Day 1, 08:00</b></div></div>
+    </div>` : `<div class="card order"><h2>Sponsored seat</h2><p class="muted">Thank you. Your church will give this seat to someone who needs it.</p></div>`}
+    <div>
+      <section class="card order"><h2 style="font-size:20px;margin-bottom:12px">Tickets in order ${esc(o.id)}</h2>
+        ${o.tickets.map((x, i) => `<button class="trow" data-i="${i}" aria-current="${i === idx}"><span><b>${esc(x.name || 'Name to be added')}</b><span>${esc(x.tier)} · ${esc(x.code)}</span></span><strong style="color:var(--red-ink);font-size:13px">${x.refunded ? 'Refunded' : i === idx ? 'Showing' : x.name ? 'View' : 'Add name'}</strong></button>`).join('') || '<p class="muted">Sponsored seat only.</p>'}
+        ${t ? `<form id="nmf" style="display:flex;gap:8px;margin-top:12px"><label class="sr" for="nm">Name on this ticket</label><input id="nm" value="${esc(t.name)}" placeholder="Name on this ticket"><button class="btn dark" style="padding:0 16px">Save</button></form>` : ''}
+        <div class="acts">
+          <button class="btn dark" id="cp">Copy ticket code</button>
+          ${canRefund(o) ? `<button class="btn ghost" id="rfb">${o.status === 'Paid' || o.status === 'Partly refunded' ? 'Request a refund' : 'Cancel tickets'}</button>` : ''}
+          <a class="btn ghost" id="wa" href="https://wa.me/?text=${encodeURIComponent('My F12 Events ticket for ' + e.name + ': ' + (t ? t.code : o.id))}">Send via WhatsApp</a>
+        </div>
+        ${refundNote(o)}
+        <p class="small muted" style="margin:0">${canRefund(o) || (o.refund && o.refund.status === 'requested') ? '' : daysTo(o) < REFUND_DAYS && daysTo(o) >= 0 ? `Refunds closed ${REFUND_DAYS} days before the event. You can still transfer tickets by changing the name. ` : ''}Total ${esc(o.total ? money(o.cur, o.total) : 'Free')} · ${esc(o.status)}${o.payRef ? ' · payment ' + esc(o.payRef) : ''} · ${esc(o.church)} · keep order number <b>${esc(o.id)}</b> to open it on another device</p>
+      </section>
+      ${orders.length > 1 ? `<section class="card order"><h2 style="font-size:20px;margin-bottom:12px">Your other bookings</h2>${orders.filter((x) => x.id !== o.id).map((x) => { const ev = findEvent(x.eventId); return `<button class="trow" data-o="${esc(x.id)}"><span><b>${esc(ev ? ev.name : x.id)}</b><span>${x.tickets.length} ticket(s) · ${esc(x.id)}</span></span><strong style="color:var(--red-ink);font-size:13px">Open</strong></button>`; }).join('')}</section>` : ''}
+      ${findForm}
+    </div>
+  </div>`;
+  bindFind();
+  if (t && window.QRCode) { try { new QRCode($('#qrc'), { text: t.code, width: 220, height: 220, colorDark: '#1E1F21', colorLight: '#ffffff' }); } catch (err) { $('#qrc').textContent = t.code; } } else if (t) $('#qrc').textContent = t.code;
+  app.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => { viewTicket = { order: o.id, idx: +b.dataset.i }; tickets(); }));
+  app.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => { viewTicket = { order: b.dataset.o, idx: 0 }; tickets(); window.scrollTo(0, 0); }));
+  const nf = $('#nmf'); if (nf) nf.onsubmit = (ev) => { ev.preventDefault(); t.name = $('#nm').value.trim(); persistOrder(o); toast(t.name ? 'Name saved on the ticket.' : 'Name cleared.'); tickets(); };
+  const rfb = $('#rfb'); if (rfb) rfb.onclick = () => requestRefund(o);
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(t ? t.code : o.id); toast('Ticket code copied.'); } catch (err) { toast('Copy blocked here. Your code is ' + (t ? t.code : o.id)); } };
+}
+
+
+/* ---------- organiser console ---------- */
+const FIRST = ['Thabo', 'Naledi', 'Sipho', 'Ayanda', 'Lerato', 'Kagiso', 'Zanele', 'Pieter', 'Lindiwe', 'Bongani', 'Megan', 'Tumelo', 'Nomsa', 'Johan', 'Precious', 'Andile'];
+const LAST = ['Mokoena', 'Dlamini', 'Ndlovu', 'Khumalo', 'Molefe', 'Mahlangu', 'Nkosi', 'van Wyk', 'Zulu', 'Mthembu', 'Botha', 'Sithole'];
+const seedAtt = (e, n) => Array.from({ length: n }, (_, i) => {
+  const r = (k) => ((i + 1) * 2654435761 * (k + 3)) >>> 0;
+  const tier = e.tiers[r(1) % 3];
+  const pay = ['Paid', 'Paid', 'Paid', 'Paid', 'Paid', 'Paid', 'Sponsored'][r(2) % 7];
+  return { name: `${FIRST[r(3) % FIRST.length]} ${LAST[r(4) % LAST.length]}`, code: `F12-${e.id.split('-').pop().slice(0, 3).toUpperCase()}-19${String(300 + i).padStart(3, '0')}-1`, tier: tier.name, church: CHURCHES[r(5) % 11], pay, checked: r(6) % 5 === 0, seed: true };
+});
+const conEvent = () => findEvent(sessionEv) || findEvent('equip-gp');
+let sessionEv = 'equip-gp', attQ = '', attF = 'All', lastRes = null;
+const realAtt = (e) => store.orders.filter((o) => o.eventId === e.id).flatMap((o) => o.tickets.map((t) => ({ name: t.name || 'Name to be added', code: t.code, tier: t.tier, church: o.church, pay: t.refunded ? (o.refunded ? 'Refunded' : 'Cancelled') : (o.refund && o.refund.status === 'requested' && o.refund.codes.includes(t.code)) ? 'Refund requested' : (o.status === 'Paid' || o.status === 'Partly refunded') ? (o.total ? 'Paid' : 'Free') : 'Awaiting payment', checked: t.checked, ref: t, order: o })));
+const attendees = (e) => { const done = new Set(store.scans.filter((x) => x.ok).map((x) => x.code)); return [...realAtt(e), ...seedAtt(e, 14)].map((a) => (done.has(a.code) ? { ...a, checked: true } : a)); };
+
+function shell(active, inner) {
+  const pend = store.orders.filter((o) => o.refund && o.refund.status === 'requested').length;
+  const items = [['console', 'Overview'], ['console-create', 'Create event'], ['console-attendees', 'Attendees and orders'], ['console-refunds', 'Refunds' + (pend ? ` (${pend})` : '')], ['console-checkin', 'Door check-in']];
+  app.innerHTML = `<div class="con"><nav class="side" aria-label="Console"><small>ORGANISER CONSOLE</small>${items.map(([h, l]) => `<a href="#${h}" ${h === active ? 'aria-current="page"' : ''}>${l}</a>`).join('')}<small>DEMO</small><a href="#home">View public site ↗</a></nav><div class="cm">${inner}</div></div>`;
+}
+const evSelect = () => `<label class="sr" for="evs">Event</label><select id="evs" style="max-width:360px">${allEvents().map((e) => `<option value="${esc(e.id)}" ${e.id === sessionEv ? 'selected' : ''}>${esc(e.name)} · ${esc(range(e))}</option>`).join('')}</select>`;
+const bindEvSel = (fn) => { const s = $('#evs'); if (s) s.onchange = () => { sessionEv = s.value; fn(); }; };
+
+function consoleHome() {
+  const evs = allEvents();
+  const tix = evs.reduce((s, e) => s + soldFor(e), 0);
+  const zar = evs.filter((e) => e.cur === 'ZAR').reduce((s, e) => s + e.sold * e.tiers[0].price, 0) + store.orders.filter((o) => o.cur === 'ZAR' && o.status === 'Paid').reduce((s, o) => s + o.total, 0);
+  const kept = Math.round(zar * 0.075);
+  const spons = 57 + store.orders.filter((o) => o.sponsor).length;
+  const wk = [92, 120, 104, 160, 148, 210, 186, 240, 228, 186 + store.orders.reduce((s, o) => s + o.tickets.length, 0)];
+  const mx = Math.max(...wk);
+  shell('console', `
+    <div class="small muted">Good afternoon · 2027 season</div><h1>Season overview</h1>
+    <div class="kpis">
+      <div class="card kpi"><small>Tickets sold</small><b>${tix.toLocaleString('en-ZA')}</b><span class="small" style="color:var(--green)">+${wk[9]} this week</span></div>
+      <div class="card kpi"><small>Ticket revenue (ZAR events)</small><b>R ${(zar / 1e6).toFixed(2)}m</b><span class="small muted">Paid straight to Four12</span></div>
+      <div class="card kpi hot"><small>Fees kept vs. Quicket/TicketPro</small><b>R ${kept.toLocaleString('en-ZA')}</b><span class="small">At an estimated 7.5% ticketing fee</span></div>
+      <div class="card kpi"><small>Sponsored seats</small><b>${spons}</b><span class="small muted">Assigned by local churches</span></div>
+    </div>
+    <div class="two">
+      <section class="card" style="padding:22px"><h2 style="font-size:18px">Weekly ticket sales</h2><div class="chart">${wk.map((v, i) => `<div><span>${v}</span><i style="height:${Math.round((v / mx) * 140)}px"></i><span>W${i + 1}</span></div>`).join('')}</div></section>
+      <section class="card" style="padding:22px;background:var(--dark);color:#fff;border-color:var(--dark)"><h2 style="font-size:18px;margin-bottom:12px">Latest bookings</h2>${store.orders.slice(0, 5).map((o) => { const ev = findEvent(o.eventId); const ago = Math.max(0, Math.round((Date.now() - o.created) / 6e4)); return `<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:14px"><span>${esc(o.tickets.length)} × ${esc(ev ? ev.name : o.eventId)}<br><small style="opacity:.8">${esc(o.church)} · ${esc(o.status)}</small></span><b style="white-space:nowrap">${ago < 60 ? ago + ' min ago' : Math.round(ago / 60) + ' h ago'}</b></div>`; }).join('') || '<p style="opacity:.85;margin:0">No bookings yet. Book a ticket on the public site and it appears here.</p>'}<h2 style="font-size:18px;margin:18px 0 8px">Top churches</h2>${[['Midrand', 214], ['Pretoria East', 178], ['Soweto', 132], ['Centurion', 97], ['Randburg', 84]].map(([c, n]) => `<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:14px"><span>${c}</span><b>${n}</b></div>`).join('')}</section>
+    </div>
+    <section class="card scroll" style="overflow-x:auto"><table class="tbl stack"><thead><tr><th>Event</th><th>Dates</th><th>Sold / capacity</th><th>Status</th><th></th></tr></thead><tbody>
+      ${evs.map((e) => { const s = soldFor(e); const pct = Math.round((s / e.cap) * 100); return `<tr><td data-l="Event"><b>${esc(e.name)}</b></td><td data-l="Dates">${esc(range(e))}</td><td data-l="Sold">${s.toLocaleString('en-ZA')} / ${e.cap.toLocaleString('en-ZA')} · ${pct}%</td><td data-l="Status"><span class="tag ${e.status === 'Opens soon' ? 'grey-t' : pct > 75 ? 'red-t' : 'ok-t'}">${esc(e.status)}</span></td><td data-l=""><button class="lnk" data-att="${esc(e.id)}">Attendees →</button></td></tr>`; }).join('')}
+    </tbody></table></section>
+    <p class="small muted">Sample sales data, plus any bookings you make in this demo.</p>`);
+  app.querySelectorAll('[data-att]').forEach((b) => (b.onclick = () => { sessionEv = b.dataset.att; location.hash = 'console-attendees'; }));
+}
+
+function consoleCreate() {
+  shell('console-create', `<div class="small muted">Events / New event</div><h1>Create event</h1>
+  <form id="cf" class="card" style="padding:24px;max-width:880px" novalidate>
+    <div class="f2">
+      <div style="grid-column:1/-1"><label for="cn">Event name</label><input id="cn" placeholder="e.g. Regional Equip Limpopo"><div class="err" id="cn-e"></div></div>
+      <div><label for="ck">Type</label><select id="ck"><option>Equip</option><option>Conference</option><option>Gathering</option></select></div>
+      <div><label for="cp2">City and region</label><input id="cp2" placeholder="e.g. Polokwane, Limpopo"><div class="err" id="cp2-e"></div></div>
+      <div><label for="cs1">Starts</label><input id="cs1" type="date" value="2027-09-15"></div>
+      <div><label for="ce1">Ends</label><input id="ce1" type="date" value="2027-09-18"><div class="err" id="ce1-e"></div></div>
+      <div><label for="cc">Currency</label><select id="cc">${Object.keys(CUR).map((c) => `<option>${c}</option>`).join('')}</select></div>
+      <div><label for="ccap">Capacity</label><input id="ccap" type="number" min="10" value="500" inputmode="numeric"><div class="err" id="ccap-e"></div></div>
+      <div><label for="cpe">Early bird price</label><input id="cpe" type="number" min="0" value="450" inputmode="numeric"></div>
+      <div><label for="cps">Standard price</label><input id="cps" type="number" min="0" value="600" inputmode="numeric"></div>
+    </div>
+    <p class="small muted">Youth tickets are set at half the early bird price, and kids' church is always free. You can change both later.</p>
+    <button class="btn" id="cbtn">Publish event</button>
+  </form>`);
+  $('#cf').onsubmit = (ev) => {
+    ev.preventDefault();
+    const v = (id) => $('#' + id).value.trim();
+    const errs = { cn: v('cn').length >= 4 ? '' : 'Give the event a name.', cp2: v('cp2') ? '' : 'Add the city and region.', ce1: v('ce1') >= v('cs1') ? '' : 'The end date must be on or after the start date.', ccap: +v('ccap') >= 10 ? '' : 'Capacity must be at least 10.' };
+    let first = null; Object.entries(errs).forEach(([k, m]) => { $('#' + k + '-e').textContent = m; $('#' + k).setAttribute('aria-invalid', !!m); if (m && !first) first = $('#' + k); });
+    if (first) return first.focus();
+    const id = 'u-' + v('cn').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30) + '-' + Date.now().toString(36).slice(-4);
+    const pe = Math.max(0, +v('cpe')), ps = Math.max(0, +v('cps'));
+    addEvent({ id, name: v('cn'), kind: v('ck'), place: v('cp2'), start: v('cs1'), end: v('ce1'), cur: v('cc'), tiers: tiers(v('cc'), [pe, ps, Math.round(pe / 2)]), cap: +v('ccap'), sold: 0, status: 'On sale', user: true });
+    toast('Event published. It now shows on the public site.'); location.hash = 'event-' + id;
+  };
+}
+
+function consoleAtt() {
+  const e = conEvent();
+  const draw = () => {
+    const q = attQ.toLowerCase();
+    const rows = attendees(e).filter((a) => (attF === 'All' || (attF === 'Checked in' && a.checked) || (attF === 'Owing' && a.pay === 'Awaiting payment') || (attF === 'Missing names' && a.name === 'Name to be added')) && (!q || (a.name + a.code + a.church).toLowerCase().includes(q)));
+    $('#rows').innerHTML = rows.length ? rows.map((a) => `<tr><td data-l="Attendee"><b>${esc(a.name)}</b><div class="small muted">${esc(a.code)}</div></td><td data-l="Ticket">${esc(a.tier)}</td><td data-l="Church">${esc(a.church)}</td><td data-l="Payment"><span class="tag ${a.pay === 'Paid' ? 'ok-t' : a.pay === 'Awaiting payment' || a.pay === 'Refund requested' ? 'warn-t' : a.pay === 'Sponsored' || a.pay === 'Refunded' ? 'red-t' : 'grey-t'}">${esc(a.pay)}</span></td><td data-l="Check-in"><span class="tag ${a.checked ? 'ok-t' : 'grey-t'}">${a.checked ? 'Checked in' : 'Not yet'}</span></td><td data-l="">${a.ref && a.pay === 'Awaiting payment' ? `<button class="lnk" data-paid="${esc(a.code)}">Mark paid</button>` : ''}${a.ref && a.pay === 'Paid' && !a.checked ? `<button class="lnk" data-refund="${esc(a.code)}">Refund</button>` : ''}${a.pay === 'Refund requested' ? '<a class="lnk" href="#console-refunds" style="text-decoration:none">Review refund</a>' : ''}<button class="lnk" data-resend="${esc(a.code)}">Resend</button></td></tr>`).join('') : `<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">No attendees match.</td></tr>`;
+    app.querySelectorAll('[data-resend]').forEach((b) => (b.onclick = () => toast('Ticket ' + b.dataset.resend + ' resent by email and WhatsApp (demo).')));
+    app.querySelectorAll('[data-refund]').forEach((b) => (b.onclick = () => {
+      const o = store.orders.find((x) => x.tickets.some((t) => t.code === b.dataset.refund)); if (!o) return;
+      const t = o.tickets.find((x) => x.code === b.dataset.refund); const amt = refundAmount(o, [t.code]);
+      const sh = openSheet('Refund this ticket?', 'ORGANISER · ' + o.id);
+      sh.body.innerHTML = `<p style="margin:0">${esc(t.name || 'Name to be added')} · ${esc(t.tier)} · ${esc(t.code)}</p><p class="muted" style="margin:0">${esc(money(o.cur, amt))} goes back to ${esc(methodLabel(o.method))}. The ticket stops working at the door. This can't be undone.</p><div class="row2"><button class="btn" id="ok">Refund ${esc(money(o.cur, amt))}</button><button class="btn ghost" id="no">Keep ticket</button></div>`;
+      $('#no', sh.body).onclick = sh.close; $('#no', sh.body).focus();
+      $('#ok', sh.body).onclick = () => { o.refund = { status: 'requested', codes: [t.code], amount: amt, reason: 'Refunded by organiser', at: Date.now() }; approveRefund(o); sh.close(); toast('Refund of ' + money(o.cur, amt) + ' approved.'); draw(); };
+    }));
+    app.querySelectorAll('[data-paid]').forEach((b) => (b.onclick = () => { const o = store.orders.find((x) => x.tickets.some((t) => t.code === b.dataset.paid)); if (o) { o.status = o.status === 'Partly refunded' ? o.status : 'Paid'; o.payRef = 'Office-' + Date.now().toString(36).slice(-4).toUpperCase(); persistOrder(o); toast('Payment recorded for order ' + o.id + '.'); draw(); } }));
+  };
+  const all = attendees(e);
+  shell('console-attendees', `<div class="small muted">${esc(e.name)} · ${esc(range(e))}</div><h1>Attendees and orders</h1>
+    <div style="margin-bottom:14px">${evSelect()}</div>
+    <div class="kpis">
+      <div class="card kpi"><small>Tickets sold</small><b>${soldFor(e).toLocaleString('en-ZA')}</b></div>
+      <div class="card kpi"><small>Names still missing</small><b style="color:var(--red-ink)">${all.filter((a) => a.name === 'Name to be added').length}</b></div>
+      <div class="card kpi"><small>Paid online</small><b>${all.filter((a) => a.pay === 'Paid').length}</b></div>
+      <div class="card kpi"><small>Checked in</small><b>${all.filter((a) => a.checked).length}</b></div>
+    </div>
+    <div class="card" style="padding:12px;display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px"><label class="sr" for="aq">Search attendees</label><input id="aq" type="search" placeholder="Search name, ticket code or church" value="${esc(attQ)}" style="flex:1 1 240px">
+      ${['All', 'Checked in', 'Missing names'].map((f) => `<button class="chip" data-f="${f}" aria-pressed="${attF === f}">${f}</button>`).join('')}</div>
+    <section class="card" style="overflow-x:auto"><table class="tbl stack"><thead><tr><th>Attendee</th><th>Ticket</th><th>Church</th><th>Payment</th><th>Check-in</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></section>
+    <p class="small muted">Includes sample attendees, plus bookings made in this demo (shown first).</p>`);
+  draw();
+  bindEvSel(consoleAtt);
+  $('#aq').oninput = (ev) => { attQ = ev.target.value; draw(); };
+  app.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { attF = b.dataset.f; app.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); }));
+}
+
+function consoleCheck() {
+  const e = conEvent();
+  shell('console-checkin', `<div class="small muted">Usher mode · main hall door</div><h1>Door check-in</h1>
+    <div style="margin-bottom:14px">${evSelect()}</div>
+    <div class="scan">
+      <div style="display:grid;gap:12px">
+        <div class="cam" aria-hidden="true"><div class="fr"></div><div class="ln"></div><div style="position:absolute;bottom:16px;color:rgba(255,255,255,.85);font-size:14px">Point the camera at the ticket QR</div></div>
+        <form id="sf" style="display:flex;gap:8px;flex-wrap:wrap"><label class="sr" for="sc">Ticket code</label><input id="sc" placeholder="Type or paste a ticket code, e.g. F12-…" style="flex:1 1 220px"><button class="btn">Check in</button></form>
+        <button class="btn dark" id="next">Scan next person in the queue</button>
+      </div>
+      <div style="display:grid;gap:12px;align-content:start">
+        <div class="res" id="res" style="background:#1E566F"><small>READY</small><b>Waiting for a ticket</b><div>Scan a QR code or type a ticket code.</div></div>
+        <div class="kpis" style="margin:0"><div class="card kpi"><small>Checked in</small><b id="cin"></b></div><div class="card kpi"><small>Expected</small><b>${soldFor(e).toLocaleString('en-ZA')}</b></div></div>
+        <section class="card" style="padding:18px"><h2 style="font-size:16px;margin-bottom:8px">Recent scans</h2><div id="recent" class="small"></div></section>
+      </div>
+    </div>
+    <p class="small muted">Demo: the camera is simulated. Try a ticket code from My tickets, or use “Scan next”.</p>`);
+  bindEvSel(consoleCheck);
+  const pool = attendees(e);
+  const draw = () => {
+    $('#cin').textContent = (Math.round(soldFor(e) * 0.4) + pool.filter((a) => a.checked).length).toLocaleString('en-ZA');
+    $('#recent').innerHTML = store.scans.filter((s) => s.ev === e.id).slice(0, 6).map((s) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(s.name)} · ${esc(s.tier)}</span><span style="color:${s.ok ? 'var(--green)' : 'var(--red-ink)'};font-weight:600">${esc(s.res)}</span></div>`).join('') || '<span class="muted">No scans yet.</span>';
+  };
+  const show = (bg, lab, title, det) => { lastRes = [bg, lab, title, det, e.id]; $('#res').style.background = bg; $('#res').innerHTML = `<small>${esc(lab)}</small><b>${esc(title)}</b><div>${esc(det)}</div>`; };
+  const check = (code) => {
+    const a = pool.find((x) => x.code.toUpperCase() === code.trim().toUpperCase());
+    const now = new Date(); const tm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    if (!a) { show('#A6201A', 'NOT FOUND', 'No such ticket', `${code || 'Empty code'} isn't a ticket for ${e.name}. Check the event or search by name.`); return; }
+    let res, ok = false;
+    if (a.pay === 'Refunded' || a.pay === 'Cancelled') { show('#555B61', a.pay.toUpperCase() + ' · NOT VALID', a.name, `${a.tier} · this ticket was ${a.pay.toLowerCase()}. Do not let it in.`); res = a.pay; }
+    else if (a.checked) { show('#A6201A', 'ALREADY USED', a.name, `${a.tier} · this ticket was already checked in. Ask for ID.`); res = 'Already used'; }
+    else if (a.pay === 'Awaiting payment') { show('#8A4B00', 'PAYMENT DUE', a.name, `${a.tier} · pay-at-office booking not yet paid. Send to the help desk.`); res = 'Payment due'; }
+    else { a.checked = true; if (a.ref) { a.ref.checked = true; const ord = store.orders.find((x) => x.tickets.includes(a.ref)); if (ord) persistOrder(ord); } ok = true; res = tm; show('#1B7F3B', /Kids/.test(a.tier) ? "KIDS' CHECK-IN" : 'VALID · WELCOME', a.name, /Kids/.test(a.tier) ? 'Print a matching collection tag for the parent.' : `${a.tier} · ${a.code}`); }
+    addScan({ id: 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), ts: Date.now(), ev: e.id, code: a.code, name: a.name, tier: a.tier, res, ok }); draw();
+  };
+  if (lastRes && lastRes[4] === e.id) show(...lastRes);
+  $('#sf').onsubmit = (ev) => { ev.preventDefault(); check($('#sc').value); $('#sc').select(); };
+  $('#next').onclick = () => { const left = pool.filter((a) => !a.checked); const a = left.length ? left[Math.floor(Math.random() * left.length)] : pool[0]; check(a.code); };
+  draw();
+}
+
+function consoleRefunds() {
+  const all = store.orders.filter((o) => o.refund);
+  const req = all.filter((o) => o.refund.status === 'requested').sort((a, b) => a.refund.at - b.refund.at);
+  const done = all.filter((o) => o.refund.status !== 'requested').sort((a, b) => (b.refund.done || 0) - (a.refund.done || 0));
+  const total = all.filter((o) => o.refund.status === 'approved').reduce((s, o) => s + (o.cur === 'ZAR' ? o.refund.amount : 0), 0);
+  const row = (o) => { const ev = findEvent(o.eventId); const r = o.refund; const when = new Date(r.at); return `<tr><td data-l="Order"><b>${esc(o.id)}</b><div class="small muted">${esc(o.church)} · ${esc(methodLabel(o.method).replace('your ', ''))}</div></td><td data-l="Event">${esc(ev ? ev.name : o.eventId)}</td><td data-l="Tickets">${r.codes.length}</td><td data-l="Amount"><b>${esc(money(o.cur, r.amount))}</b></td><td data-l="Reason">${esc(r.reason)}</td><td data-l="Requested">${when.getDate()} ${MON[when.getMonth()]} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}</td><td data-l="Status">${r.status === 'requested' ? `<button class="btn" style="min-height:40px;padding:0 14px" data-ap="${esc(o.id)}">Approve</button> <button class="lnk" data-dc="${esc(o.id)}">Decline</button>` : `<span class="tag ${r.status === 'approved' ? 'ok-t' : 'red-t'}">${r.status === 'approved' ? 'Refunded · ' + esc(r.ref) : 'Declined'}</span>`}</td></tr>`; };
+  shell('console-refunds', `<div class="small muted">Refund policy: full refund up to ${REFUND_DAYS} days before the event, back to the original payment method</div><h1>Refunds</h1>
+    <div class="kpis">
+      <div class="card kpi ${req.length ? 'hot' : ''}"><small>Waiting for you</small><b>${req.length}</b><span class="small">${req.length ? 'Approve or decline below' : 'All caught up'}</span></div>
+      <div class="card kpi"><small>Refunded this season (ZAR)</small><b>${esc(money('ZAR', total).replace('Free', 'R 0'))}</b><span class="small muted">${all.filter((o) => o.refund.status === 'approved').length} refunds</span></div>
+      <div class="card kpi"><small>Declined</small><b>${all.filter((o) => o.refund.status === 'declined').length}</b><span class="small muted">Outside the policy</span></div>
+    </div>
+    <section class="card" style="overflow-x:auto;margin-bottom:18px"><div style="padding:16px 16px 0;font-weight:700">Requests</div><table class="tbl stack"><thead><tr><th>Order</th><th>Event</th><th>Tickets</th><th>Amount</th><th>Reason</th><th>Requested</th><th>Action</th></tr></thead><tbody>${req.map(row).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No refund requests waiting. To try it, book a ticket, then choose “Request a refund” in My tickets.</td></tr>'}</tbody></table></section>
+    ${done.length ? `<section class="card" style="overflow-x:auto"><div style="padding:16px 16px 0;font-weight:700">History</div><table class="tbl stack"><thead><tr><th>Order</th><th>Event</th><th>Tickets</th><th>Amount</th><th>Reason</th><th>Requested</th><th>Result</th></tr></thead><tbody>${done.map(row).join('')}</tbody></table></section>` : ''}
+    <p class="small muted">Demo: approving shows a test refund reference. In the live version the refund is sent through Paystack.</p>`);
+  app.querySelectorAll('[data-ap]').forEach((b) => (b.onclick = () => { const o = store.orders.find((x) => x.id === b.dataset.ap); if (!o) return; b.disabled = true; b.textContent = 'Refunding…'; setTimeout(() => { approveRefund(o); toast(`Refunded ${money(o.cur, o.refund.amount)} for order ${o.id}.`); consoleRefunds(); }, 900); }));
+  app.querySelectorAll('[data-dc]').forEach((b) => (b.onclick = () => {
+    const o = store.orders.find((x) => x.id === b.dataset.dc); if (!o) return;
+    const sh = openSheet('Decline this refund?', 'ORDER ' + o.id);
+    sh.body.innerHTML = `<div><label for="dr">Reason the attendee will see</label><select id="dr"><option>Requested after the refund deadline</option><option>Ticket was already used</option><option>Duplicate request</option><option>Please transfer the ticket instead</option></select></div><div class="row2"><button class="btn" id="ok">Decline refund</button><button class="btn ghost" id="no">Back</button></div>`;
+    $('#dr', sh.body).focus(); $('#no', sh.body).onclick = sh.close;
+    $('#ok', sh.body).onclick = () => { o.refund.status = 'declined'; o.refund.note = $('#dr', sh.body).value; o.refund.done = Date.now(); persistOrder(o); sh.close(); toast('Refund declined.'); consoleRefunds(); };
+  }));
+}
+
+function notFound() { app.innerHTML = `<div class="wrap"><div class="card empty" style="margin-top:40px"><h1 style="font-size:36px;margin-bottom:10px">Page not found</h1><p class="muted">That event may have moved.</p><a class="btn" href="#home">Browse events</a></div></div>`; }
+
+/* ---------- router ---------- */
+function route(soft) {
+  clearTimers();
+  const h = location.hash.slice(1) || 'home';
+  const nav = h.startsWith('console') ? 'console' : h.startsWith('event') ? 'home' : h;
+  document.querySelectorAll('[data-nav]').forEach((a) => (a.dataset.nav === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  if (h !== 'tickets') freshId = null;
+  if (h === 'home') home();
+  else if (h.startsWith('event-')) eventPage(h.slice(6));
+  else if (h === 'checkout') checkout();
+  else if (h === 'tickets') tickets();
+  else if (h === 'churches') { location.replace('#home'); return; }
+  else if (h === 'console') consoleHome();
+  else if (h === 'console-create') consoleCreate();
+  else if (h === 'console-attendees') consoleAtt();
+  else if (h === 'console-checkin') consoleCheck();
+  else if (h === 'console-refunds') consoleRefunds();
+  else notFound();
+  if (!soft && (!h.startsWith('event-') || h !== route.last)) window.scrollTo(0, 0);
+  route.last = h;
+  document.title = 'F12 Tickets' + (h === 'home' ? '' : ' · ' + (h.startsWith('console') ? 'Organiser' : h.startsWith('event-') ? (findEvent(h.slice(6))?.name || 'Event') : h[0].toUpperCase() + h.slice(1)));
+}
+window.addEventListener('hashchange', () => route());
+let refreshT;
+function refresh() {
+  clearTimeout(refreshT);
+  refreshT = setTimeout(() => {
+    updCount();
+    const h = location.hash.slice(1) || 'home';
+    const a = document.activeElement;
+    if (document.querySelector('.modal') || h === 'checkout' || (a && app.contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) return;
+    const y = window.scrollY; route(true); window.scrollTo(0, y);
+  }, 250);
+}
+async function connect() {
+  setMode();
+  if (!window.claude || typeof window.claude.use !== 'function') return;
+  const timer = setTimeout(setMode, 10000);
+  try {
+    const d = await window.claude.use('db');
+    if (!d) { clearTimeout(timer); return setMode(); }
+    db = d;
+    const sub = (col, sort) => db.collection(col).onSnapshot((snap) => {
+      clearTimeout(timer);
+      if (!live) { live = true; }
+      store[col] = snap.docs.map((x) => plain(x.data())).sort(sort);
+      setMode(); refresh();
+    }, () => { live = false; setMode(); });
+    sub('orders', (a, b) => b.created - a.created);
+    sub('events', (a, b) => a.start.localeCompare(b.start));
+    sub('scans', (a, b) => b.ts - a.ts);
+  } catch (err) { clearTimeout(timer); setMode(); }
+}
+$('#hs').onsubmit = (ev) => { ev.preventDefault(); filter.q = $('#hq').value; if ((location.hash.slice(1) || 'home') !== 'home') location.hash = 'home'; else home(); setTimeout(() => { const b = $('#browse'); if (b) b.scrollIntoView({ behavior: 'smooth' }); }, 60); };
+updCount();
+route();
+connect();
+}
+</script>
+</body>
+</html>
