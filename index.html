@@ -390,7 +390,8 @@ function home() {
   app.innerHTML = `
   <section class="wrap mk-hd">
     <h1>Tickets for Four12 events</h1>
-    <p>The official ticket shop for Regional Equips, conferences and gatherings. No booking fees.</p>
+    <p>The official ticket shop for Regional Equips, conferences and gatherings.</p>
+    <div class="hstats"><span><b>${evs.length}</b> events in 2027</span><span><b>${new Set(evs.map(country)).size}</b> countries</span><span><b>R 0</b> booking fees</span><span><b>Instant</b> QR tickets</span></div>
     <div class="fc-wrap">
       <div class="fc" id="fc" aria-label="Featured events" tabindex="0">${featured.map((e, i) => `
         <a class="slide" href="#event-${esc(e.id)}">${posterHTML(e, true)}
@@ -490,9 +491,9 @@ function eventPage(id) {
         <div class="tabs" role="tablist" aria-label="Programme day">${PROG.slice(0, days).map((d, i) => `<button role="tab" aria-selected="${i === day}" data-day="${i}">${d[0]} ${pd(e.start).getDate() + i}</button>`).join('')}</div></div>
         <div id="sess"></div></section>
       <div class="facts">
-        <div class="card"><small>VENUE</small><b>Venue TBC</b><div class="muted small">${esc(e.place)} · directions sent with your ticket</div></div>
-        <div class="card"><small>FAMILIES</small><b>Kids' church 0–12 · free</b><div class="muted small">Safe check-in with parent tags</div></div>
-        <div class="card"><small>CHANGES</small><b>Transfer any time</b><div class="muted small">Refunds up to 14 days before</div></div>
+        <div class="card"><span class="fi">${ICON.pin}</span><small>VENUE</small><b>Venue TBC</b><div class="muted small">${esc(e.place)} · directions sent with your ticket</div></div>
+        <div class="card"><span class="fi">${ic('<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2 1-4 3-4s3 2 3 4"/>')}</span><small>FAMILIES</small><b>Kids' church 0–12 · free</b><div class="muted small">Safe check-in with parent tags</div></div>
+        <div class="card"><span class="fi">${ic('<path d="M4 7h13l-3-3M20 17H7l3 3"/>')}</span><small>CHANGES</small><b>Transfer any time</b><div class="muted small">Refunds up to 14 days before</div></div>
       </div>
     </div>
     <aside class="card panel" aria-label="Choose tickets">
@@ -556,28 +557,28 @@ function checkout() {
   if (p.disc) lines.push(['Leader code (10%)', '− ' + money(e.cur, p.disc)]);
   if (p.lunch) lines.push([`Lunch × ${p.paid}`, money(e.cur, p.lunch)]);
   if (p.spons) lines.push(['Sponsored seat', money(e.cur, p.spons)]);
-  const methods = [['card', 'Card', 'Visa, Mastercard, Apple Pay, Google Pay'], ['eft', 'Instant EFT', 'Pay from your banking app'], ['qr', 'SnapScan / Zapper', 'Scan a QR code to pay']];
+  const methods = [['card', 'Card', 'Visa, Mastercard, Apple Pay, Google Pay', '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'], ['eft', 'Instant EFT', 'Pay from your banking app', '<path d="M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/>'], ['qr', 'SnapScan / Zapper', 'Scan a QR code to pay', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4v-3"/>']];
   app.innerHTML = `<div class="wrap">
-    <div class="steps-line"><a href="#event-${esc(e.id)}">1 Tickets</a><span>—</span><b>2 Details and payment</b><span>—</span><span>3 Your tickets</span></div>
+    <ol class="stepper" aria-label="Checkout steps"><li class="sdone"><a href="#event-${esc(e.id)}"><i>✓</i>Tickets</a></li><li class="on" aria-current="step"><i>2</i>Details and payment</li><li><i>3</i>Your tickets</li></ol>
     <h1 style="font-size:clamp(34px,5vw,48px);font-weight:700;margin-bottom:24px">Checkout</h1>
     <div class="co">
       <form id="cof" novalidate>
-        <section class="card"><h2>Who's coming?</h2>
+        <section class="card"><h2 class="nh"><i>1</i>Who's coming?</h2>
           ${list.length ? `<div class="f2">${list.map((t, i) => `<div class="att"><small>${esc(t.name.toUpperCase())} · ${i + 1}</small><label for="n${i}">${t.price ? 'Full name' : "Child's name and age"}</label><input id="n${i}" data-name="${i}" value="${esc(form.names[i])}" placeholder="${t.price ? 'You can add this later' : 'e.g. Lisa, 6'}" autocomplete="${i === 0 ? 'name' : 'off'}"></div>`).join('')}</div>` : '<p class="muted" style="margin:0">You are sponsoring a seat only. Your local church will assign it to someone who needs it.</p>'}
         </section>
-        <section class="card"><h2>Your details</h2><div class="f2">
+        <section class="card"><h2 class="nh"><i>2</i>Your details</h2><div class="f2">
           <div><label for="em">Email (tickets are sent here)</label><input id="em" type="email" autocomplete="email" value="${esc(form.email)}" placeholder="you@email.com"><div class="err" id="em-e"></div></div>
           <div><label for="wa">WhatsApp number</label><input id="wa" type="tel" autocomplete="tel" inputmode="tel" value="${esc(form.wa)}" placeholder="+27 82 000 0000"><div class="err" id="wa-e"></div></div>
           <div><label for="ch">Home church</label><select id="ch"><option value="">Select your church</option>${CHURCHES.map((c) => `<option ${form.church === c ? 'selected' : ''}>${c}</option>`).join('')}</select><div class="err" id="ch-e"></div></div>
         </div></section>
-        <section class="card"><h2>Payment</h2>
-          <fieldset style="border:0;padding:0;margin:0"><legend class="sr">Payment method</legend><div class="pay">${methods.map(([v, n, d]) => `<label><input type="radio" name="pm" value="${v}" ${form.method === v ? 'checked' : ''}><span><b>${n}</b><span>${d}</span></span></label>`).join('')}</div></fieldset>
+        <section class="card"><h2 class="nh"><i>3</i>Payment</h2>
+          <fieldset style="border:0;padding:0;margin:0"><legend class="sr">Payment method</legend><div class="pay">${methods.map(([v, n, d, icn]) => `<label><input type="radio" name="pm" value="${v}" ${form.method === v ? 'checked' : ''}><span class="pi">${ic(icn)}</span><span><b>${n}</b><span>${d}</span></span></label>`).join('')}</div></fieldset>
           <label class="consent"><input type="checkbox" id="cs" ${form.consent ? 'checked' : ''}><span>I agree to the refund policy and to Four12 processing attendee and children's details under POPIA for this event.</span></label>
           <div class="err" id="cs-e"></div>
         </section>
       </form>
       <aside class="sum" aria-label="Order summary">
-        <span class="hold" id="hold">Seats held for 10:00</span>
+        <div class="sum-ph" style="background:${photoBg(e, 'linear-gradient(180deg, rgba(22,19,15,.1), rgba(22,19,15,.85))')}"><span class="hold" id="hold">Seats held for 10:00</span></div>
         <div class="small" style="color:#F6C4BF;font-weight:700">ORDER SUMMARY</div>
         <h2 style="font-size:22px;margin:6px 0 4px">${esc(e.name)}</h2>
         <div style="color:rgba(255,255,255,.8);font-size:14px">${esc(range(e))} ${pd(e.start).getFullYear()} · ${esc(e.place)}</div><hr>
@@ -750,7 +751,7 @@ function tickets() {
   ${fresh ? `<section class="done" style="background:${photoBg(e, 'linear-gradient(90deg, rgba(22,19,15,.88) 0%, rgba(22,19,15,.6) 45%, rgba(22,19,15,.2) 100%)')}"><div class="wrap"><div class="ok">${ICON.check}</div><div style="flex:1"><h1>${o.status === 'Paid' ? 'You’re booked!' : 'Seats reserved!'}</h1><div style="color:rgba(255,255,255,.85)">Order ${esc(o.id)} · tickets sent to ${esc(o.email)} and WhatsApp${o.status !== 'Paid' ? ' · pay at your church office within 48 hours, reference ' + esc(o.id) : ''}</div></div><a class="btn ghost" href="#home" style="color:#fff">Browse more events</a></div></section>` : `<div class="wrap"><h1 style="font-size:clamp(34px,5vw,48px);font-weight:700;margin-top:32px">My tickets</h1></div>`}
   <div class="wrap tk">
     ${t ? `<div class="pass" aria-label="Ticket">
-      <div class="ph"><div class="row"><span>${esc(t.tier.toUpperCase())}</span><span>ADMIT ONE</span></div><h2>${esc(e.name)}</h2><div style="font-size:14px">${esc(range(e))} ${pd(e.start).getFullYear()} · ${esc(e.place)}</div></div>
+      <div class="ph" style="background:${photoBg(e, 'linear-gradient(160deg, rgba(215,38,46,.9), rgba(140,16,22,.82))')}"><div class="row"><span>${esc(t.tier.toUpperCase())}</span><span>ADMIT ONE</span></div><h2>${esc(e.name)}</h2><div style="font-size:14px">${esc(range(e))} ${pd(e.start).getFullYear()} · ${esc(e.place)}</div></div>
       <div class="qr"><div id="qrc" role="img" aria-label="QR code for ticket ${esc(t.code)}"></div></div>
       <div class="perf"></div>
       <div class="info"><div><small>Name</small><b>${esc(t.name || 'Name to be added')}</b></div><div><small>Ticket</small><b>${esc(t.code)}</b></div>
@@ -798,8 +799,8 @@ const attendees = (e) => { const done = new Set(store.scans.filter((x) => x.ok).
 
 function shell(active, inner) {
   const pend = store.orders.filter((o) => o.refund && o.refund.status === 'requested').length;
-  const items = [['console', 'Overview'], ['console-create', 'Create event'], ['console-attendees', 'Attendees and orders'], ['console-refunds', 'Refunds' + (pend ? ` (${pend})` : '')], ['console-checkin', 'Door check-in']];
-  app.innerHTML = `<div class="con"><nav class="side" aria-label="Console"><small>ORGANISER CONSOLE</small>${items.map(([h, l]) => `<a href="#${h}" ${h === active ? 'aria-current="page"' : ''}>${l}</a>`).join('')}<small>DEMO</small><a href="#home">View public site ↗</a></nav><div class="cm">${inner}</div></div>`;
+  const items = [['console', 'Overview', '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'], ['console-create', 'Create event', '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'], ['console-attendees', 'Attendees and orders', '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5.2-5-5.8"/>'], ['console-refunds', 'Refunds', '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', pend], ['console-checkin', 'Door check-in', '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M4 12h16"/>']];
+  app.innerHTML = `<div class="con"><nav class="side" aria-label="Console"><small>ORGANISER CONSOLE</small>${items.map(([h, l, icn, n]) => `<a href="#${h}" ${h === active ? 'aria-current="page"' : ''}><span class="sn">${ic(icn)}${l}</span>${n ? `<span class="sb">${n}</span>` : ''}</a>`).join('')}<small>DEMO</small><a href="#home"><span class="sn">${ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}View public site</span></a></nav><div class="cm">${inner}</div></div>`;
 }
 const evSelect = () => `<label class="sr" for="evs">Event</label><select id="evs" style="max-width:360px">${allEvents().map((e) => `<option value="${esc(e.id)}" ${e.id === sessionEv ? 'selected' : ''}>${esc(e.name)} · ${esc(range(e))}</option>`).join('')}</select>`;
 const bindEvSel = (fn) => { const s = $('#evs'); if (s) s.onchange = () => { sessionEv = s.value; fn(); }; };
@@ -898,7 +899,7 @@ function consoleHome() {
 
 function consoleCreate() {
   shell('console-create', `<div class="small muted">Events / New event</div><h1>Create event</h1>
-  <form id="cf" class="card" style="padding:24px;max-width:880px" novalidate>
+  <div class="cr-grid"><form id="cf" class="card" style="padding:24px" novalidate><h2 class="nh"><i>1</i>Event details</h2>
     <div class="f2">
       <div style="grid-column:1/-1"><label for="cn">Event name</label><input id="cn" placeholder="e.g. Regional Equip Limpopo"><div class="err" id="cn-e"></div></div>
       <div><label for="ck">Type</label><select id="ck"><option>Equip</option><option>Conference</option><option>Gathering</option></select></div>
@@ -911,8 +912,18 @@ function consoleCreate() {
       <div><label for="cps">Standard price</label><input id="cps" type="number" min="0" value="600" inputmode="numeric"></div>
     </div>
     <p class="small muted">Youth tickets are set at half the early bird price, and kids' church is always free. You can change both later.</p>
-    <button class="btn" id="cbtn">Publish event</button>
-  </form>`);
+    <div class="row2" style="margin-top:6px"><button class="btn" id="cbtn">Publish event</button><a class="btn ghost" href="#console">Cancel</a></div>
+  </form>
+  <aside class="cr-side"><small class="cr-lab">LIVE PREVIEW</small><div id="cprev"></div>
+    <div class="ov-card ov-dark" style="margin-top:14px"><h2 style="font-size:16px">Ready to publish</h2><ul class="chk" id="cchk"></ul></div></aside></div>`);
+  const prev = () => {
+    const v = (id) => $('#' + id).value.trim(); const kind = v('ck'); const fake = { place: v('cp2'), kind };
+    const st = v('cs1'), en = v('ce1'); const rng = st && en ? range({ start: st, end: en }) : 'Dates';
+    $('#cprev').innerHTML = `<div class="ev cr-ev"><div class="dhead" style="background:${photoBg(fake, `linear-gradient(90deg, ${KCOL[kind]}F2 20%, ${KCOL[kind]}55)`)}"><b>${esc(rng)}</b><span>${esc(kind.toUpperCase())}</span></div><div class="body"><h3>${esc(v('cn') || 'Your event name')}</h3><div class="meta">${ICON.pin}${esc(v('cp2') || 'City, region')}</div><div class="foot"><span><small>From</small><strong>${esc(money(v('cc'), Math.min(+v('cpe') || 0, +v('cps') || 0) || +v('cps') || 0))}</strong></span><span class="go">Tickets</span></div></div></div>`;
+    const items = [[v('cn').length >= 4, 'Event name'], [!!v('cp2'), 'City and region'], [en >= st, 'Dates'], [+v('ccap') >= 10, 'Capacity'], [true, '4 ticket types, kids free']];
+    $('#cchk').innerHTML = items.map(([ok, l]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '•'} ${esc(l)}${ok ? '' : ' still needed'}</li>`).join('');
+  };
+  $('#cf').addEventListener('input', prev); $('#cf').addEventListener('change', prev); prev();
   $('#cf').onsubmit = (ev) => {
     ev.preventDefault();
     const v = (id) => $('#' + id).value.trim();
@@ -931,7 +942,7 @@ function consoleAtt() {
   const draw = () => {
     const q = attQ.toLowerCase();
     const rows = attendees(e).filter((a) => (attF === 'All' || (attF === 'Checked in' && a.checked) || (attF === 'Owing' && a.pay === 'Awaiting payment') || (attF === 'Missing names' && a.name === 'Name to be added')) && (!q || (a.name + a.code + a.church).toLowerCase().includes(q)));
-    $('#rows').innerHTML = rows.length ? rows.map((a) => `<tr><td data-l="Attendee"><b>${esc(a.name)}</b><div class="small muted">${esc(a.code)}</div></td><td data-l="Ticket">${esc(a.tier)}</td><td data-l="Church">${esc(a.church)}</td><td data-l="Payment"><span class="tag ${a.pay === 'Paid' ? 'ok-t' : a.pay === 'Awaiting payment' || a.pay === 'Refund requested' ? 'warn-t' : a.pay === 'Sponsored' || a.pay === 'Refunded' ? 'red-t' : 'grey-t'}">${esc(a.pay)}</span></td><td data-l="Check-in"><span class="tag ${a.checked ? 'ok-t' : 'grey-t'}">${a.checked ? 'Checked in' : 'Not yet'}</span></td><td data-l="">${a.ref && a.pay === 'Awaiting payment' ? `<button class="lnk" data-paid="${esc(a.code)}">Mark paid</button>` : ''}${a.ref && a.pay === 'Paid' && !a.checked ? `<button class="lnk" data-refund="${esc(a.code)}">Refund</button>` : ''}${a.pay === 'Refund requested' ? '<a class="lnk" href="#console-refunds" style="text-decoration:none">Review refund</a>' : ''}<button class="lnk" data-resend="${esc(a.code)}">Resend</button></td></tr>`).join('') : `<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">No attendees match.</td></tr>`;
+    $('#rows').innerHTML = rows.length ? rows.map((a) => `<tr><td data-l="Attendee"><div class="ov-ev"><span class="av ${a.name === 'Name to be added' ? 'nn' : ''}">${a.name === 'Name to be added' ? '?' : esc(a.name.split(' ').map((w) => w[0]).join('').slice(0, 2))}</span><div><b>${esc(a.name)}</b><div class="small muted">${esc(a.code)}</div></div></div></td><td data-l="Ticket">${esc(a.tier)}</td><td data-l="Church">${esc(a.church)}</td><td data-l="Payment"><span class="tag ${a.pay === 'Paid' ? 'ok-t' : a.pay === 'Awaiting payment' || a.pay === 'Refund requested' ? 'warn-t' : a.pay === 'Sponsored' || a.pay === 'Refunded' ? 'red-t' : 'grey-t'}">${esc(a.pay)}</span></td><td data-l="Check-in"><span class="tag ${a.checked ? 'ok-t' : 'grey-t'}">${a.checked ? 'Checked in' : 'Not yet'}</span></td><td data-l="">${a.ref && a.pay === 'Awaiting payment' ? `<button class="lnk" data-paid="${esc(a.code)}">Mark paid</button>` : ''}${a.ref && a.pay === 'Paid' && !a.checked ? `<button class="lnk" data-refund="${esc(a.code)}">Refund</button>` : ''}${a.pay === 'Refund requested' ? '<a class="lnk" href="#console-refunds" style="text-decoration:none">Review refund</a>' : ''}<button class="lnk" data-resend="${esc(a.code)}">Resend</button></td></tr>`).join('') : `<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">No attendees match.</td></tr>`;
     app.querySelectorAll('[data-resend]').forEach((b) => (b.onclick = () => toast('Ticket ' + b.dataset.resend + ' resent by email and WhatsApp (demo).')));
     app.querySelectorAll('[data-refund]').forEach((b) => (b.onclick = () => {
       const o = store.orders.find((x) => x.tickets.some((t) => t.code === b.dataset.refund)); if (!o) return;
@@ -968,12 +979,12 @@ function consoleCheck() {
     <div style="margin-bottom:14px">${evSelect()}</div>
     <div class="scan">
       <div style="display:grid;gap:12px">
-        <div class="cam" aria-hidden="true"><div class="fr"></div><div class="ln"></div><div style="position:absolute;bottom:16px;color:rgba(255,255,255,.85);font-size:14px">Point the camera at the ticket QR</div></div>
+        <div class="cam" aria-hidden="true"><div class="fr"><i></i><i></i><i></i><i></i></div><div class="ln"></div><div style="position:absolute;bottom:16px;color:rgba(255,255,255,.85);font-size:14px">Point the camera at the ticket QR</div></div>
         <form id="sf" style="display:flex;gap:8px;flex-wrap:wrap"><label class="sr" for="sc">Ticket code</label><input id="sc" placeholder="Type or paste a ticket code, e.g. F12-…" style="flex:1 1 220px"><button class="btn">Check in</button></form>
         <button class="btn dark" id="next">Scan next person in the queue</button>
       </div>
       <div style="display:grid;gap:12px;align-content:start">
-        <div class="res" id="res" style="background:#1E566F"><small>READY</small><b>Waiting for a ticket</b><div>Scan a QR code or type a ticket code.</div></div>
+        <div class="res" id="res" style="background:#16130F"><small><span class="pulse"></span>READY</small><b>Waiting for a ticket</b><div>Scan a QR code or type a ticket code.</div></div>
         <div class="kpis" style="margin:0"><div class="card kpi"><small>Checked in</small><b id="cin"></b></div><div class="card kpi"><small>Expected</small><b>${soldFor(e).toLocaleString('en-ZA')}</b></div></div>
         <section class="card" style="padding:18px"><h2 style="font-size:16px;margin-bottom:8px">Recent scans</h2><div id="recent" class="small"></div></section>
       </div>
@@ -1105,7 +1116,7 @@ input,select,textarea{border-radius:10px}
 footer{background:#16130F}
 /* home hero band */
 .mk-hd{position:relative;isolation:isolate;color:#fff;padding:48px 24px 40px!important}
-.mk-hd::before{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;background:linear-gradient(180deg,rgba(22,19,15,.3) 0%,rgba(22,19,15,0) 30%,rgba(22,19,15,0) 80%,rgba(22,19,15,.45) 100%),url('worship.jpg') center 45%/cover no-repeat,#16130F}
+.mk-hd::before{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-1;background:linear-gradient(180deg,rgba(22,19,15,.3) 0%,rgba(22,19,15,0) 30%,rgba(22,19,15,0) 80%,rgba(22,19,15,.45) 100%),url('https://four12global.com/wp-content/uploads/2024/10/EventsPageHero_NoGo_1920-optimized.jpg') center 30%/cover no-repeat,url('worship.jpg') center 45%/cover no-repeat,#16130F}
 .mk-hd h1{font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:-.035em}.mk-hd p{color:rgba(255,255,255,.7)}
 .slide{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:rgba(255,255,255,.18);color:#fff}.slide .info{background:linear-gradient(90deg,rgba(22,19,15,.5),rgba(22,19,15,0) 75%)}.slide .poster{opacity:.9}.mk-hd h1,.mk-hd>p,.slide h2,.slide .meta{text-shadow:0 2px 6px rgba(0,0,0,.7),0 0 24px rgba(0,0,0,.5)}.mk-hd>p{color:rgba(255,255,255,.88)}.slide .meta{color:rgba(255,255,255,.72)}.slide h2{font-weight:900}
 .slide .price{color:rgba(255,255,255,.7)}.slide .price b{color:#fff}.slide .muted{color:rgba(255,255,255,.6)!important}
@@ -1197,6 +1208,68 @@ footer{background:#16130F}
 .ov-tbl tbody tr{transition:background .15s}.ov-tbl tbody tr:hover{background:#FBF9F6}
 @media(max-width:1100px){.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-grid,.ov-grid.b{grid-template-columns:1fr}}
 @media(max-width:560px){.ov-kpis{grid-template-columns:1fr}.ov-head .ov-tools{width:100%}.ov-head .ov-btn{flex:1}.ov-bar span{display:none}}
+</style>
+
+<style>
+/* Platform-wide modern pass */
+.hstats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px}
+.hstats span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px}
+.hstats b{font-weight:800;margin-right:4px}
+.mk-hd h1{max-width:900px}
+/* cards & motion */
+.card,.ov-card{transition:box-shadow .2s ease,border-color .2s ease}
+.ev{transition:transform .25s ease,box-shadow .25s ease}.ev:hover{transform:translateY(-3px)}
+.ev .go{transition:transform .2s}.ev:hover .go{transform:translateX(3px)}
+/* event page */
+.facts .card{position:relative;padding:18px}.fi{width:36px;height:36px;border-radius:10px;background:var(--redsoft);color:var(--red-ink);display:grid;place-items:center;margin-bottom:10px}.fi svg{width:18px;height:18px}
+.panel{border-radius:16px}
+.step button{transition:background .15s,transform .1s}.step button.add,.step button:not(:disabled):last-of-type{background:var(--red);color:#fff;border-color:var(--red)}
+.step button:active{transform:scale(.94)}
+.tier{transition:background .15s;border-radius:10px}
+.opt{border-radius:12px;transition:border-color .15s,background .15s}.opt:hover{border-color:#16130F}
+/* checkout */
+.stepper{list-style:none;display:flex;align-items:center;gap:10px;padding:0;margin:28px 0 8px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--mute)}
+.stepper li{display:flex;align-items:center;gap:8px}.stepper li+li::before{content:'';width:40px;height:2px;background:var(--line);margin-right:2px}
+.stepper i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:13px}
+.stepper .sdone i{background:#16130F;color:#fff;border-color:#16130F}.stepper .sdone a{display:flex;align-items:center;gap:8px;color:#16130F;text-decoration:none}
+.stepper .on{color:#16130F}.stepper .on i{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 0 0 4px var(--redsoft)}
+.nh{display:flex;align-items:center;gap:10px}.nh i{font-style:normal;width:28px;height:28px;border-radius:8px;background:#16130F;color:#fff;display:grid;place-items:center;font:800 14px Inter,sans-serif}
+.pay label{border-radius:12px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;position:relative;transition:border-color .15s,background .15s}.pay label input{position:absolute;top:16px;right:16px;margin:0}
+.pay label:hover{border-color:#16130F}
+.pi{width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none;color:#16130F}.pi svg{width:18px;height:18px}
+.pay label:has(input:checked) .pi{background:var(--red);color:#fff}
+.sum{padding:0 26px 24px!important;overflow:hidden}
+.sum-ph{height:120px;display:flex;align-items:flex-start;padding:16px;margin:0 -26px 18px}.sum-ph .hold{margin:0}
+#pay{background:var(--red)}#pay:hover{background:#B3141C}
+/* tickets */
+.pass{box-shadow:0 24px 60px rgba(22,19,15,.16)}
+.pass .ph{padding:26px 24px}
+.trow{border-radius:12px;transition:border-color .15s,background .15s}.trow:hover{border-color:#16130F}
+/* console shell */
+.con{min-height:calc(100vh - 72px)}.side{position:sticky;top:72px;height:calc(100vh - 72px);overflow-y:auto}
+.side a{align-items:center}.sn{display:flex;align-items:center;gap:10px}.sn svg{width:18px;height:18px;opacity:.85}
+.sb{background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px}.side a[aria-current=page] .sb{background:#fff;color:var(--red)}
+.cm>h1{font-size:clamp(30px,3.4vw,42px);font-weight:900;letter-spacing:-.035em;margin:4px 0 18px}
+.kpi{border-radius:14px!important;padding:18px!important;transition:box-shadow .2s,transform .2s}.kpi:hover{box-shadow:0 10px 28px rgba(22,19,15,.08);transform:translateY(-1px)}
+.kpi small{font-weight:600;color:var(--mute)}.kpi b{font:900 clamp(26px,2.4vw,34px)/1.1 Archivo,sans-serif;letter-spacing:-.03em}
+.tbl tbody tr{transition:background .15s}.tbl tbody tr:hover{background:#FBF9F6}
+.av{width:36px;height:36px;border-radius:10px;background:var(--soft);color:#16130F;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}.av.nn{background:var(--ambersoft);color:var(--amber)}
+/* check-in */
+.cam{background:radial-gradient(circle at 50% 45%,#2A241F,#16130F 70%)!important}
+.cam .fr{border:0!important;position:relative}
+.cam .fr i{position:absolute;width:36px;height:36px;border:4px solid #fff}
+.cam .fr i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:14px 0 0 0}.cam .fr i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.cam .fr i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 14px}.cam .fr i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.res{border-radius:16px!important;transition:background .25s}.res b{font:900 26px/1.15 Archivo,sans-serif!important;letter-spacing:-.02em}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ADE80;margin-right:8px;animation:pl 1.6s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}100%{box-shadow:0 0 0 10px rgba(74,222,128,0)}}
+/* create event */
+.cr-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.cr-side{position:sticky;top:96px}.cr-lab{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--mute);margin-bottom:8px}
+.cr-ev{pointer-events:none}
+.chk{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.chk li{color:#F6C4BF}.chk li.ok{color:#8FD3A5}
+@media(max-width:1000px){.cr-grid{grid-template-columns:1fr}.cr-side{position:static}.side{position:static;height:auto}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 </style>
 </body>
 </html>
